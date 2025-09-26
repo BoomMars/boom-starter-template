@@ -6,30 +6,16 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { PrismaClient } from "@/generated/prisma";
  
 const prisma = new PrismaClient();
-
 export const auth = betterAuth({
     database: prismaAdapter(prisma, {
-        provider: "postgresql", // Updated to postgresql
+        provider: "postgresql",
     }),
-
     emailAndPassword: {
-        enabled: true, 
+      enabled: true,
+      requireEmailVerification: false, // Set to true in production
     },
-
-    // Additional configuration for tire management
     session: {
-        expiresIn: 60 * 60 * 24 * 7, // 7 days
-        updateAge: 60 * 60 * 24, // 1 day
+      expiresIn: 60 * 60 * 24 * 7, // 7 days
+      updateAge: 60 * 60 * 24, // 1 day
     },
-
-    // User configuration
-    user: {
-        additionalFields: {
-            role: {
-                type: "string",
-                defaultValue: "USER",
-                // Could be "ADMIN", "MANAGER", "MECHANIC", "WAREHOUSE"
-            }
-        }
-    }
 });
