@@ -1,0 +1,1055 @@
+// app/dashboard/vehicles/page.tsx
+
+"use client";
+
+import { useState } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  Truck, 
+  Search, 
+  Filter,
+  Plus,
+  Eye,
+  Edit,
+  RotateCcw,
+  Wrench,
+  Clock,
+  MapPin,
+  AlertTriangle,
+  CheckCircle,
+  Calendar,
+  DollarSign,
+  Package,
+  Settings,
+  MoreVertical,
+  History,
+  FileText,
+  Zap
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+// Types
+interface Vehicle {
+  id: string;
+  name: string;
+  type: 'TRUCK' | 'TRAILER' | 'PICKUP';
+  licensePlate: string;
+  brand: string;
+  model: string;
+  isActive: boolean;
+  totalTires: number;
+  tiresNeedingAttention: number;
+  lastMaintenance: string;
+  mileage: number;
+}
+
+interface TirePosition {
+  pos: string;
+  status: 'good' | 'warning' | 'critical' | 'empty';
+  serial?: string;
+  brand?: string;
+  size?: string;
+  age?: string;
+  type: 'FRONT' | 'REAR';
+  condition?: string;
+  mileage?: number;
+  installDate?: string;
+  lastCheck?: string;
+}
+
+interface MaintenanceRecord {
+  id: string;
+  type: 'PRESSURE_CHECK' | 'ROTATION' | 'PATCH' | 'REPLACEMENT' | 'INSPECTION';
+  date: string;
+  performedBy: string;
+  cost?: number;
+  notes?: string;
+  tirePosition?: string;
+}
+
+// Sample Data
+const vehicles: Vehicle[] = [
+  {
+    id: 'truck-001',
+    name: 'รถสิบล้อ 001',
+    type: 'TRUCK',
+    licensePlate: 'กข-1234',
+    brand: 'Hino',
+    model: 'FM 260',
+    isActive: true,
+    totalTires: 10,
+    tiresNeedingAttention: 2,
+    lastMaintenance: '2024-09-20',
+    mileage: 125000
+  },
+  {
+    id: 'truck-002',
+    name: 'รถสิบล้อ 002',
+    type: 'TRUCK',
+    licensePlate: 'กข-5678',
+    brand: 'Isuzu',
+    model: 'FVM 240',
+    isActive: true,
+    totalTires: 10,
+    tiresNeedingAttention: 1,
+    lastMaintenance: '2024-09-18',
+    mileage: 98000
+  },
+  {
+    id: 'trailer-001',
+    name: 'เทรลเลอร์ 001',
+    type: 'TRAILER',
+    licensePlate: 'กด-9999',
+    brand: 'Custom',
+    model: 'Heavy Duty',
+    isActive: true,
+    totalTires: 12,
+    tiresNeedingAttention: 3,
+    lastMaintenance: '2024-09-15',
+    mileage: 87000
+  },
+  {
+    id: 'pickup-001',
+    name: 'รถกระบะ 001',
+    type: 'PICKUP',
+    licensePlate: 'มน-1111',
+    brand: 'Toyota',
+    model: 'Hilux Revo',
+    isActive: true,
+    totalTires: 4,
+    tiresNeedingAttention: 0,
+    lastMaintenance: '2024-09-22',
+    mileage: 45000
+  },
+];
+
+const tirePositions: Record<string, TirePosition[]> = {
+  'truck-001': [
+    { pos: 'L1', status: 'good', serial: 'BR001', brand: 'Bridgestone', size: '11R', age: '6 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-20' },
+    { pos: 'R1', status: 'good', serial: 'BR002', brand: 'Bridgestone', size: '11R', age: '6 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-20' },
+    { pos: 'L2', status: 'warning', serial: 'LL003', brand: 'LingLong', size: '11R', age: '14 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 35000, installDate: '2023-07-10', lastCheck: '2024-09-18' },
+    { pos: 'R2', status: 'warning', serial: 'LL004', brand: 'LingLong', size: '11R', age: '14 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 35000, installDate: '2023-07-10', lastCheck: '2024-09-18' },
+    { pos: 'L3', status: 'good', serial: 'LL005', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 20000, installDate: '2024-01-15', lastCheck: '2024-09-20' },
+    { pos: 'R3', status: 'good', serial: 'LL006', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 20000, installDate: '2024-01-15', lastCheck: '2024-09-20' },
+    { pos: 'L4', status: 'critical', serial: 'LL007', brand: 'LingLong', size: '11R', age: '18 เดือน', type: 'REAR', condition: 'ต้องเปลี่ยน', mileage: 45000, installDate: '2023-03-10', lastCheck: '2024-09-15' },
+    { pos: 'R4', status: 'critical', serial: 'LL008', brand: 'LingLong', size: '11R', age: '18 เดือน', type: 'REAR', condition: 'ต้องเปลี่ยน', mileage: 45000, installDate: '2023-03-10', lastCheck: '2024-09-15' },
+    { pos: 'L5', status: 'good', serial: 'BR009', brand: 'Bridgestone', size: '11R', age: '10 เดือน', type: 'REAR', condition: 'ดี', mileage: 25000, installDate: '2023-11-20', lastCheck: '2024-09-20' },
+    { pos: 'R5', status: 'good', serial: 'BR010', brand: 'Bridgestone', size: '11R', age: '10 เดือน', type: 'REAR', condition: 'ดี', mileage: 25000, installDate: '2023-11-20', lastCheck: '2024-09-20' },
+  ],
+  'pickup-001': [
+    { pos: 'FL', status: 'good', serial: 'TO001', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22' },
+    { pos: 'FR', status: 'good', serial: 'TO002', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22' },
+    { pos: 'RL', status: 'good', serial: 'TO003', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22' },
+    { pos: 'RR', status: 'good', serial: 'TO004', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22' },
+  ]
+};
+
+const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
+  'truck-001': [
+    {
+      id: '1',
+      type: 'PRESSURE_CHECK',
+      date: '2024-09-20',
+      performedBy: 'ช่างสมชาย',
+      notes: 'เช็คลมยางทุกตำแหน่ง - ปกติ'
+    },
+    {
+      id: '2',
+      type: 'PATCH',
+      date: '2024-09-18',
+      performedBy: 'ช่างสมชาย',
+      cost: 350,
+      notes: 'ปะยาง L2 - รอยแทงเล็ก',
+      tirePosition: 'L2'
+    },
+    {
+      id: '3',
+      type: 'ROTATION',
+      date: '2024-08-15',
+      performedBy: 'ช่างสมพงษ์',
+      cost: 800,
+      notes: 'สลับยางหน้า-หลัง'
+    }
+  ]
+};
+
+export default function VehiclesPage() {
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle>(vehicles[0]);
+  const [selectedTirePosition, setSelectedTirePosition] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filterType, setFilterType] = useState<string>("all");
+  const [showMaintenanceDialog, setShowMaintenanceDialog] = useState(false);
+  const [showTireReplaceDialog, setShowTireReplaceDialog] = useState(false);
+  const [showHistoryDialog, setShowHistoryDialog] = useState(false);
+
+  // Filter vehicles based on search and type
+  const filteredVehicles = vehicles.filter(vehicle => {
+    const matchesSearch = vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesType = filterType === "all" || vehicle.type === filterType;
+    return matchesSearch && matchesType;
+  });
+
+  const selectedTireData = selectedTirePosition ? 
+    tirePositions[selectedVehicle.id]?.find(t => t.pos === selectedTirePosition) || null : null;
+
+  return (
+    <div className="flex flex-1 flex-col gap-6">
+      {/* Header */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">จัดการยางรถ</h1>
+          <p className="text-muted-foreground">
+            ติดตาม สถานะ และบำรุงรักษายางของรถบรรทุก
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm">
+            <Plus className="h-4 w-4 mr-2" />
+            เพิ่มรถใหม่
+          </Button>
+          <Button size="sm">
+            <FileText className="h-4 w-4 mr-2" />
+            รายงาน
+          </Button>
+        </div>
+      </div>
+
+      {/* Stats Cards */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card className="shadow-soft">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">รถทั้งหมด</CardTitle>
+            <Truck className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{vehicles.length}</div>
+            <p className="text-xs text-muted-foreground">
+              +2 จากเดือนที่แล้ว
+            </p>
+          </CardContent>
+        </Card>
+        
+        <Card className="shadow-soft">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">ยางต้องดูแล</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-warning" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-warning">
+              {vehicles.reduce((sum, v) => sum + v.tiresNeedingAttention, 0)}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              จากรถ {vehicles.filter(v => v.tiresNeedingAttention > 0).length} คัน
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-soft">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">ยางทั้งหมด</CardTitle>
+            <Package className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">
+              {vehicles.reduce((sum, v) => sum + v.totalTires, 0)}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              ใช้งานปกติ
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="shadow-soft">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">ค่าบำรุงเดือนนี้</CardTitle>
+            <DollarSign className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">15,400</div>
+            <p className="text-xs text-muted-foreground">
+              บาท (-8% จากเดือนที่แล้ว)
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-7">
+        {/* Vehicle List */}
+        <Card className="lg:col-span-3 shadow-soft">
+          <CardHeader>
+            <CardTitle>รายการรถ</CardTitle>
+            <CardDescription>
+              เลือกรถเพื่อดูสถานะยางและข้อมูลการบำรุงรักษา
+            </CardDescription>
+            
+            {/* Search and Filter */}
+            <div className="flex gap-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="ค้นหารถ..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8"
+                />
+              </div>
+              <Select value={filterType} onValueChange={setFilterType}>
+                <SelectTrigger className="w-32">
+                  <Filter className="h-4 w-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">ทั้งหมด</SelectItem>
+                  <SelectItem value="TRUCK">สิบล้อ</SelectItem>
+                  <SelectItem value="TRAILER">เทรลเลอร์</SelectItem>
+                  <SelectItem value="PICKUP">กระบะ</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {filteredVehicles.map((vehicle) => (
+              <div
+                key={vehicle.id}
+                onClick={() => {
+                  setSelectedVehicle(vehicle);
+                  setSelectedTirePosition(null);
+                }}
+                className={cn(
+                  "p-4 rounded-lg border cursor-pointer transition-all hover:shadow-soft",
+                  selectedVehicle.id === vehicle.id 
+                    ? "bg-primary/5 border-primary shadow-soft" 
+                    : "hover:bg-muted/30"
+                )}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-sm">{vehicle.name}</h3>
+                      <Badge variant="secondary" className="text-xs">
+                        {getVehicleTypeLabel(vehicle.type)}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {vehicle.licensePlate} • {vehicle.brand} {vehicle.model}
+                    </p>
+                    <div className="flex items-center gap-4 text-xs">
+                      <span className="text-muted-foreground">
+                        {vehicle.mileage.toLocaleString()} km
+                      </span>
+                      <span className="text-muted-foreground">
+                        ตรวจล่าสุด: {new Date(vehicle.lastMaintenance).toLocaleDateString('th-TH')}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    {vehicle.tiresNeedingAttention > 0 ? (
+                      <Badge variant="destructive" className="text-xs">
+                        {vehicle.tiresNeedingAttention} ต้องดูแล
+                      </Badge>
+                    ) : (
+                      <Badge className="tire-status-good text-xs">
+                        ปกติ
+                      </Badge>
+                    )}
+                    <span className="text-xs text-muted-foreground">
+                      {vehicle.totalTires} ยาง
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Tire Visualization */}
+        <Card className="lg:col-span-4 shadow-soft">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>ตำแหน่งยาง - {selectedVehicle.name}</CardTitle>
+                <CardDescription>
+                  คลิกที่ตำแหน่งยางเพื่อดูรายละเอียดและดำเนินการ
+                </CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowHistoryDialog(true)}
+                >
+                  <History className="h-4 w-4 mr-2" />
+                  ประวัติ
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowMaintenanceDialog(true)}
+                >
+                  <Wrench className="h-4 w-4 mr-2" />
+                  บำรุงรักษา
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <VehicleVisualization 
+              vehicle={selectedVehicle}
+              tirePositions={tirePositions[selectedVehicle.id] || []}
+              selectedPosition={selectedTirePosition}
+              onPositionSelect={setSelectedTirePosition}
+            />
+            
+            {/* Status Legend */}
+            <div className="mt-6 flex justify-center gap-6 text-sm flex-wrap">
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-success border border-success/30 rounded-sm"></div>
+                <span className="text-muted-foreground">สภาพดี</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-warning border border-warning/30 rounded-sm"></div>
+                <span className="text-muted-foreground">ควรเปลี่ยน</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-destructive border border-destructive/30 rounded-sm"></div>
+                <span className="text-muted-foreground">เปลี่ยนด่วน</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 bg-muted border border-muted-foreground/30 rounded-sm"></div>
+                <span className="text-muted-foreground">ว่าง</span>
+              </div>
+            </div>
+
+            {/* Tire Details Panel */}
+            {selectedTireData && (
+              <TireDetailsPanel 
+                tire={selectedTireData}
+                onReplace={() => setShowTireReplaceDialog(true)}
+                onMaintenance={() => setShowMaintenanceDialog(true)}
+              />
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Maintenance Dialog */}
+      <MaintenanceDialog 
+        open={showMaintenanceDialog}
+        onOpenChange={setShowMaintenanceDialog}
+        vehicle={selectedVehicle}
+        tirePosition={selectedTirePosition}
+      />
+
+      {/* Tire Replace Dialog */}
+      <TireReplaceDialog 
+        open={showTireReplaceDialog}
+        onOpenChange={setShowTireReplaceDialog}
+        vehicle={selectedVehicle}
+        tirePosition={selectedTirePosition}
+        currentTire={selectedTireData}
+      />
+
+      {/* History Dialog */}
+      <HistoryDialog 
+        open={showHistoryDialog}
+        onOpenChange={setShowHistoryDialog}
+        vehicle={selectedVehicle}
+        history={maintenanceHistory[selectedVehicle.id] || []}
+      />
+    </div>
+  );
+}
+
+// Vehicle Visualization Component
+function VehicleVisualization({ 
+  vehicle, 
+  tirePositions, 
+  selectedPosition, 
+  onPositionSelect 
+}: {
+  vehicle: Vehicle;
+  tirePositions: TirePosition[];
+  selectedPosition: string | null;
+  onPositionSelect: (position: string) => void;
+}) {
+  if (vehicle.type === 'PICKUP') {
+    return <PickupVisualization 
+      tirePositions={tirePositions}
+      selectedPosition={selectedPosition}
+      onPositionSelect={onPositionSelect}
+    />;
+  }
+
+  return <TruckVisualization 
+    tirePositions={tirePositions}
+    selectedPosition={selectedPosition}
+    onPositionSelect={onPositionSelect}
+  />;
+}
+
+// Truck Visualization
+function TruckVisualization({ 
+  tirePositions, 
+  selectedPosition, 
+  onPositionSelect 
+}: {
+  tirePositions: TirePosition[];
+  selectedPosition: string | null;
+  onPositionSelect: (position: string) => void;
+}) {
+  return (
+    <div className="flex flex-col items-center space-y-6">
+      <div className="relative p-8">
+        {/* Truck Body */}
+        <div className="w-96 h-80 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
+          
+          {/* Cab */}
+          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-24 h-12 bg-primary/20 rounded-t-lg border-2 border-foreground/20">
+            <div className="text-xs text-center pt-2 font-semibold text-muted-foreground">
+              <Truck className="w-4 h-4 mx-auto" />
+            </div>
+          </div>
+          
+          {/* Front Axle - Positions L1, R1 */}
+          <div className="absolute top-12 left-0 right-0 flex justify-between px-2">
+            <div className="flex flex-col gap-2 -ml-8">
+              {tirePositions.filter(t => t.pos === 'L1').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+            <div className="flex flex-col gap-2 -mr-8">
+              {tirePositions.filter(t => t.pos === 'R1').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Rear Axles */}
+          {[2, 3, 4, 5].map((axle, index) => (
+            <div key={axle} className={`absolute left-0 right-0 flex justify-between px-2`} style={{top: `${32 + (index * 16)}px`}}>
+              <div className="flex flex-col gap-1 -ml-10">
+                {tirePositions.filter(t => t.pos === `L${axle}`).map(tire => (
+                  <TireComponent 
+                    key={tire.pos} 
+                    tire={tire} 
+                    onClick={() => onPositionSelect(tire.pos)} 
+                    selected={selectedPosition === tire.pos} 
+                    dual 
+                  />
+                ))}
+              </div>
+              <div className="flex flex-col gap-1 -mr-10">
+                {tirePositions.filter(t => t.pos === `R${axle}`).map(tire => (
+                  <TireComponent 
+                    key={tire.pos} 
+                    tire={tire} 
+                    onClick={() => onPositionSelect(tire.pos)} 
+                    selected={selectedPosition === tire.pos} 
+                    dual 
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Pickup Visualization
+function PickupVisualization({ 
+  tirePositions, 
+  selectedPosition, 
+  onPositionSelect 
+}: {
+  tirePositions: TirePosition[];
+  selectedPosition: string | null;
+  onPositionSelect: (position: string) => void;
+}) {
+  return (
+    <div className="flex flex-col items-center space-y-6">
+      <div className="relative p-8">
+        {/* Pickup Body */}
+        <div className="w-64 h-48 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-info/5 to-info/10 relative shadow-soft">
+          
+          {/* Cab */}
+          <div className="absolute -top-4 left-4 w-16 h-8 bg-info/20 rounded-t-md border-2 border-foreground/20">
+            <div className="text-xs text-center pt-1">
+              <Truck className="w-3 h-3 mx-auto" />
+            </div>
+          </div>
+          
+          {/* Front Wheels */}
+          <div className="absolute top-8 left-0 right-0 flex justify-between px-2">
+            <div className="-ml-6">
+              {tirePositions.filter(t => t.pos === 'FL').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                  size="small"
+                />
+              ))}
+            </div>
+            <div className="-mr-6">
+              {tirePositions.filter(t => t.pos === 'FR').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                  size="small"
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Rear Wheels */}
+          <div className="absolute bottom-8 left-0 right-0 flex justify-between px-2">
+            <div className="-ml-6">
+              {tirePositions.filter(t => t.pos === 'RL').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                  size="small"
+                />
+              ))}
+            </div>
+            <div className="-mr-6">
+              {tirePositions.filter(t => t.pos === 'RR').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                  size="small"
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Tire Component
+function TireComponent({ 
+  tire, 
+  onClick, 
+  selected, 
+  dual = false,
+  size = "normal"
+}: { 
+  tire: TirePosition; 
+  onClick: () => void; 
+  selected: boolean; 
+  dual?: boolean;
+  size?: "normal" | "small";
+}) {
+  const sizeClasses = {
+    normal: dual ? 'w-16 h-14' : 'w-12 h-10',
+    small: 'w-10 h-8'
+  };
+  
+  const statusColors = {
+    good: 'bg-success/20 border-success hover:bg-success/30',
+    warning: 'bg-warning/20 border-warning hover:bg-warning/30',
+    critical: 'bg-destructive/20 border-destructive hover:bg-destructive/30',
+    empty: 'bg-muted border-muted-foreground hover:bg-muted/80',
+  };
+
+  return (
+    <div 
+      className={cn(
+        sizeClasses[size],
+        "rounded-lg border-2 cursor-pointer transition-all hover:scale-105 relative",
+        statusColors[tire.status],
+        selected ? "ring-2 ring-primary shadow-soft-lg transform scale-110" : ""
+      )}
+      onClick={onClick}
+      title={`${tire.pos}: ${tire.serial || 'ว่าง'} (${tire.brand || 'N/A'})`}
+    >
+      <div className="flex flex-col items-center justify-center h-full text-xs font-bold text-foreground">
+        <span>{tire.pos}</span>
+        {dual && tire.brand && (
+          <span className="text-[10px] opacity-75">{tire.brand.slice(0,3)}</span>
+        )}
+      </div>
+      
+      {/* Status indicator */}
+      {tire.status === 'critical' && (
+        <div className="absolute -top-1 -right-1 w-3 h-3 bg-destructive rounded-full border border-background animate-pulse" />
+      )}
+      {tire.status === 'warning' && (
+        <div className="absolute -top-1 -right-1 w-3 h-3 bg-warning rounded-full border border-background" />
+      )}
+    </div>
+  );
+}
+
+// Tire Details Panel
+function TireDetailsPanel({ 
+  tire, 
+  onReplace, 
+  onMaintenance 
+}: { 
+  tire: TirePosition; 
+  onReplace: () => void; 
+  onMaintenance: () => void; 
+}) {
+  return (
+    <Card className="mt-6 border-primary/30 bg-primary/5 shadow-soft">
+      <CardHeader>
+        <CardTitle className="text-lg flex items-center gap-2">
+          <Eye className="w-5 h-5 text-primary" />
+          รายละเอียดยาง - ตำแหน่ง {tire.pos}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+          <div className="space-y-2">
+            <div><strong>Serial Number:</strong> {tire.serial}</div>
+            <div><strong>ยี่ห้อ:</strong> {tire.brand}</div>
+            <div><strong>ขนาด:</strong> {tire.size}</div>
+            <div><strong>ประเภท:</strong> {tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+            <div><strong>อายุการใช้งาน:</strong> {tire.age}</div>
+          </div>
+          <div className="space-y-2">
+            <div><strong>สภาพ:</strong> 
+              <Badge className={cn("ml-2", getStatusClasses(tire.status))}>
+                {getStatusText(tire.status)}
+              </Badge>
+            </div>
+            <div><strong>ระยะทาง:</strong> {tire.mileage?.toLocaleString()} km</div>
+            <div><strong>วันที่ติดตั้ง:</strong> {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}</div>
+            <div><strong>ตรวจล่าสุด:</strong> {tire.lastCheck ? new Date(tire.lastCheck).toLocaleDateString('th-TH') : 'N/A'}</div>
+          </div>
+        </div>
+        
+        <div className="flex gap-2 flex-wrap">
+          <Button size="sm" variant="outline" onClick={onMaintenance} className="text-primary border-primary/30 hover:bg-primary/10">
+            <Wrench className="w-4 h-4 mr-1" />
+            บันทึกการซ่อม
+          </Button>
+          <Button size="sm" variant="outline" onClick={onReplace} className="text-success border-success/30 hover:bg-success/10">
+            <RotateCcw className="w-4 h-4 mr-1" />
+            เปลี่ยนยาง
+          </Button>
+          <Button size="sm" variant="outline" className="text-info border-info/30 hover:bg-info/10">
+            <Clock className="w-4 h-4 mr-1" />
+            ประวัติ
+          </Button>
+          <Button size="sm" variant="outline" className="text-warning border-warning/30 hover:bg-warning/10">
+            <Edit className="w-4 h-4 mr-1" />
+            แก้ไข
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Maintenance Dialog
+function MaintenanceDialog({ 
+  open, 
+  onOpenChange, 
+  vehicle, 
+  tirePosition 
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vehicle: Vehicle;
+  tirePosition: string | null;
+}) {
+  const [maintenanceType, setMaintenanceType] = useState<string>("");
+  const [notes, setNotes] = useState("");
+  const [cost, setCost] = useState("");
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>บันทึกการบำรุงรักษา</DialogTitle>
+          <DialogDescription>
+            {vehicle.name} {tirePosition ? `- ตำแหน่ง ${tirePosition}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          <div className="space-y-2">
+            <Label htmlFor="maintenance-type">ประเภทการบำรุงรักษา</Label>
+            <Select value={maintenanceType} onValueChange={setMaintenanceType}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกประเภท" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="PRESSURE_CHECK">เช็คลมยาง</SelectItem>
+                <SelectItem value="ROTATION">สลับยาง</SelectItem>
+                <SelectItem value="PATCH">ปะยาง</SelectItem>
+                <SelectItem value="REPLACEMENT">เปลี่ยนยาง</SelectItem>
+                <SelectItem value="INSPECTION">ตรวจสอบทั่วไป</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="cost">ค่าใช้จ่าย (บาท)</Label>
+            <Input
+              id="cost"
+              type="number"
+              placeholder="0"
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="notes">หมายเหตุ</Label>
+            <Textarea
+              id="notes"
+              placeholder="รายละเอียดการทำงาน..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="submit" onClick={() => onOpenChange(false)}>
+            บันทึก
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Tire Replace Dialog
+function TireReplaceDialog({ 
+  open, 
+  onOpenChange, 
+  vehicle, 
+  tirePosition,
+  currentTire 
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vehicle: Vehicle;
+  tirePosition: string | null;
+  currentTire: TirePosition | null;
+}) {
+  const [newTireSerial, setNewTireSerial] = useState("");
+  const [reason, setReason] = useState("");
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>เปลี่ยนยาง</DialogTitle>
+          <DialogDescription>
+            {vehicle.name} - ตำแหน่ง {tirePosition}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-4 py-4">
+          {currentTire && (
+            <div className="p-3 bg-muted rounded-lg">
+              <p className="text-sm font-medium">ยางเดิม</p>
+              <p className="text-xs text-muted-foreground">
+                {currentTire.serial} - {currentTire.brand} {currentTire.size}
+              </p>
+            </div>
+          )}
+          
+          <div className="space-y-2">
+            <Label htmlFor="new-tire">Serial Number ยางใหม่</Label>
+            <Input
+              id="new-tire"
+              placeholder="เช่น BR011"
+              value={newTireSerial}
+              onChange={(e) => setNewTireSerial(e.target.value)}
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="reason">เหตุผลในการเปลี่ยน</Label>
+            <Select value={reason} onValueChange={setReason}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกเหตุผล" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="worn">ยางสึกหรอ</SelectItem>
+                <SelectItem value="damaged">ยางชำรุด</SelectItem>
+                <SelectItem value="puncture">ยางแตก</SelectItem>
+                <SelectItem value="rotation">การสลับยาง</SelectItem>
+                <SelectItem value="preventive">การบำรุงรักษาเชิงป้องกัน</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            ยกเลิก
+          </Button>
+          <Button type="submit" onClick={() => onOpenChange(false)}>
+            เปลี่ยนยาง
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// History Dialog
+function HistoryDialog({ 
+  open, 
+  onOpenChange, 
+  vehicle, 
+  history 
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vehicle: Vehicle;
+  history: MaintenanceRecord[];
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>ประวัติการบำรุงรักษา</DialogTitle>
+          <DialogDescription>
+            {vehicle.name} - {vehicle.licensePlate}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="max-h-96 overflow-y-auto space-y-4">
+          {history.length > 0 ? (
+            history.map((record) => (
+              <div key={record.id} className="border rounded-lg p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <Badge variant="outline">
+                    {getMaintenanceTypeLabel(record.type)}
+                  </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    {new Date(record.date).toLocaleDateString('th-TH')}
+                  </span>
+                </div>
+                {record.tirePosition && (
+                  <p className="text-sm">
+                    <strong>ตำแหน่ง:</strong> {record.tirePosition}
+                  </p>
+                )}
+                <p className="text-sm">
+                  <strong>ผู้ปฏิบัติงาน:</strong> {record.performedBy}
+                </p>
+                {record.cost && (
+                  <p className="text-sm">
+                    <strong>ค่าใช้จ่าย:</strong> {record.cost.toLocaleString()} บาท
+                  </p>
+                )}
+                {record.notes && (
+                  <p className="text-sm text-muted-foreground">
+                    {record.notes}
+                  </p>
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <History className="h-12 w-12 mx-auto mb-3 opacity-50" />
+              <p>ยังไม่มีประวัติการบำรุงรักษา</p>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button onClick={() => onOpenChange(false)}>ปิด</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Helper Functions
+function getVehicleTypeLabel(type: string): string {
+  const labels = {
+    TRUCK: 'สิบล้อ',
+    TRAILER: 'เทรลเลอร์',
+    PICKUP: 'กระบะ',
+  };
+  return labels[type as keyof typeof labels] || type;
+}
+
+function getStatusClasses(status: string): string {
+  const classes = {
+    good: 'tire-status-good',
+    warning: 'tire-status-warning',
+    critical: 'tire-status-critical',
+    empty: 'tire-status-disposed',
+  };
+  return classes[status as keyof typeof classes] || '';
+}
+
+function getStatusText(status: string): string {
+  const texts = {
+    good: 'สภาพดี',
+    warning: 'ควรเปลี่ยน',
+    critical: 'เปลี่ยนด่วน',
+    empty: 'ว่าง',
+  };
+  return texts[status as keyof typeof texts] || status;
+}
+
+function getMaintenanceTypeLabel(type: string): string {
+  const labels = {
+    PRESSURE_CHECK: 'เช็คลมยาง',
+    ROTATION: 'สลับยาง',
+    PATCH: 'ปะยาง',
+    REPLACEMENT: 'เปลี่ยนยาง',
+    INSPECTION: 'ตรวจสอบ',
+  };
+  return labels[type as keyof typeof labels] || type;
+}
