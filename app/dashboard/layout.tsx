@@ -2,396 +2,221 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
-import { 
-  Truck, 
-  Package, 
-  Wrench, 
-  BarChart3, 
-  Home,
-  Menu,
-  User,
-  Settings,
-  Bell,
-  Search,
-  ChevronDown,
-  X
-} from "lucide-react";
+import * as React from "react";
+import { usePathname } from "next/navigation";
+import { Bell, Search, Settings } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Separator } from "@/components/ui/separator";
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { AppSidebar } from "@/components/layout/app-sidebar";
 
-// Types
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'manager' | 'mechanic' | 'warehouse';
-  avatar?: string;
-}
-
-interface NavItem {
-  key: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  href: string;
-  roles: ('manager' | 'mechanic' | 'warehouse')[];
-  badge?: string | number;
-}
-
-const NAVIGATION_ITEMS: NavItem[] = [
-  {
-    key: 'dashboard',
-    label: 'แดชบอร์ด',
-    icon: Home,
-    href: '/dashboard',
-    roles: ['manager', 'mechanic', 'warehouse'],
-  },
-  {
-    key: 'vehicles',
-    label: 'จัดการยางรถ',
-    icon: Truck,
-    href: '/dashboard/vehicles',
-    roles: ['manager', 'mechanic'],
-    badge: '40',
-  },
-  {
-    key: 'inventory',
-    label: 'คลังยาง',
-    icon: Package,
-    href: '/dashboard/inventory',
-    roles: ['manager', 'warehouse'],
-    badge: '24',
-  },
-  {
-    key: 'maintenance',
-    label: 'การบำรุงรักษา',
-    icon: Wrench,
-    href: '/dashboard/maintenance',
-    roles: ['manager', 'mechanic'],
-    badge: '3',
-  },
-  {
-    key: 'reports',
-    label: 'รายงาน',
-    icon: BarChart3,
-    href: '/dashboard/reports',
-    roles: ['manager'],
-  },
-];
-
-const MOCK_USER: User = {
-  id: '1',
-  name: 'ผู้ดูแลระบบ',
-  email: 'admin@tiremanager.com',
-  role: 'manager',
+// Page titles mapping
+const pageTitles: Record<string, string> = {
+  '/dashboard': 'แดชบอร์ด',
+  '/dashboard/vehicles': 'จัดการยางรถ',
+  '/dashboard/inventory': 'คลังยาง',
+  '/dashboard/maintenance': 'การบำรุงรักษา',
+  '/dashboard/reports': 'รายงาน',
+  '/dashboard/settings': 'ตั้งค่า',
 };
 
-// This layout component ONLY handles the dashboard structure
-export default function DashboardLayout({ 
-  children 
-}: { 
-  children: React.ReactNode 
+// Generate breadcrumb items from pathname
+function generateBreadcrumbs(pathname: string) {
+  const segments = pathname.split('/').filter(Boolean);
+  const breadcrumbs = [];
+
+  // Always start with Dashboard
+  breadcrumbs.push({
+    title: 'แดชบอร์ด',
+    href: '/dashboard',
+    isCurrentPage: pathname === '/dashboard',
+  });
+
+  // Add subsequent segments
+  let currentPath = '';
+  for (let i = 1; i < segments.length; i++) {
+    currentPath += `/${segments[i]}`;
+    const fullPath = `/dashboard${currentPath}`;
+    const title = pageTitles[fullPath] || segments[i];
+    
+    breadcrumbs.push({
+      title,
+      href: fullPath,
+      isCurrentPage: pathname === fullPath,
+    });
+  }
+
+  return breadcrumbs;
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
 }) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const user = MOCK_USER; // In real app, get from auth context
-
-  // Load sidebar state from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem('tire-manager-sidebar-collapsed');
-    if (saved !== null) {
-      setSidebarCollapsed(JSON.parse(saved));
-    }
-  }, []);
-
-  // Save sidebar state to localStorage
-  const toggleSidebarCollapsed = () => {
-    const newState = !sidebarCollapsed;
-    setSidebarCollapsed(newState);
-    localStorage.setItem('tire-manager-sidebar-collapsed', JSON.stringify(newState));
-  };
-
-  // Close mobile sidebar when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const sidebar = document.getElementById('mobile-sidebar');
-      const menuButton = document.getElementById('mobile-menu-button');
-      
-      if (sidebarOpen && sidebar && menuButton && 
-          !sidebar.contains(event.target as Node) &&
-          !menuButton.contains(event.target as Node)) {
-        setSidebarOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [sidebarOpen]);
-
-  // Filter navigation based on user role
-  const availableNavItems = NAVIGATION_ITEMS.filter(item => 
-    item.roles.includes(user.role)
-  );
+  const pathname = usePathname();
+  const breadcrumbs = generateBreadcrumbs(pathname);
+  const currentPageTitle = pageTitles[pathname] || 'แดชบอร์ด';
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div 
-          className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
+    <SidebarProvider>
+      <AppSidebar />
+      <SidebarInset>
+        {/* Header */}
+        <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-[[data-collapsible=icon]]/sidebar-wrapper:h-12">
+          <div className="flex items-center gap-2 px-4 w-full">
+            <SidebarTrigger className="-ml-1" />
+            <Separator orientation="vertical" className="mr-2 h-4" />
+            
+            {/* Breadcrumb */}
+            <Breadcrumb>
+              <BreadcrumbList>
+                {breadcrumbs.map((breadcrumb, index) => (
+                  <React.Fragment key={breadcrumb.href}>
+                    <BreadcrumbItem className="hidden md:block">
+                      {breadcrumb.isCurrentPage ? (
+                        <BreadcrumbPage>{breadcrumb.title}</BreadcrumbPage>
+                      ) : (
+                        <BreadcrumbLink href={breadcrumb.href}>
+                          {breadcrumb.title}
+                        </BreadcrumbLink>
+                      )}
+                    </BreadcrumbItem>
+                    {index < breadcrumbs.length - 1 && (
+                      <BreadcrumbSeparator className="hidden md:block" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </BreadcrumbList>
+            </Breadcrumb>
 
-      {/* Desktop Sidebar */}
-      <aside className={cn(
-        "hidden lg:flex lg:flex-col lg:fixed lg:inset-y-0 lg:z-40 transition-all duration-300",
-        sidebarCollapsed ? "lg:w-16" : "lg:w-64"
-      )}>
-        <div className="flex flex-col h-full bg-white border-r border-gray-200 shadow-sm">
-          {/* Logo Section */}
-          <div className={cn(
-            "flex items-center px-4 py-4 border-b border-gray-200",
-            sidebarCollapsed ? "justify-center" : "justify-between"
-          )}>
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center flex-shrink-0">
-                <Truck className="w-5 h-5 text-white" />
-              </div>
-              {!sidebarCollapsed && (
-                <div>
-                  <h1 className="text-lg font-bold text-gray-900">TireManager</h1>
-                  <p className="text-xs text-gray-600">Pro</p>
-                </div>
-              )}
+            {/* Mobile page title */}
+            <div className="md:hidden">
+              <span className="font-semibold text-foreground">
+                {currentPageTitle}
+              </span>
             </div>
-            {!sidebarCollapsed && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleSidebarCollapsed}
-                className="text-gray-500 hover:text-gray-700"
-              >
-                <X className="w-4 h-4" />
-              </Button>
-            )}
-          </div>
 
-          {/* Navigation */}
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {availableNavItems.map((item) => (
-              <NavLink
-                key={item.key}
-                item={item}
-                collapsed={sidebarCollapsed}
-                active={false} // Implement active state logic
-              />
-            ))}
-          </nav>
-
-          {/* Collapse Toggle - Desktop */}
-          {sidebarCollapsed && (
-            <div className="p-3 border-t border-gray-200">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={toggleSidebarCollapsed}
-                className="w-full text-gray-500 hover:text-gray-700"
-              >
-                <Menu className="w-4 h-4" />
-              </Button>
-            </div>
-          )}
-
-          {/* User Section */}
-          {!sidebarCollapsed && (
-            <div className="p-3 border-t border-gray-200">
-              <div className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
-                <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                  <User className="w-4 h-4 text-gray-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
-                  <p className="text-xs text-gray-600 capitalize">{user.role}</p>
-                </div>
-                <ChevronDown className="w-4 h-4 text-gray-400" />
-              </div>
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* Mobile Sidebar */}
-      <aside
-        id="mobile-sidebar"
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 shadow-lg transform transition-transform duration-300 lg:hidden",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        )}
-      >
-        <div className="flex flex-col h-full">
-          {/* Mobile Logo Section */}
-          <div className="flex items-center justify-between px-4 py-4 border-b border-gray-200">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center">
-                <Truck className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <h1 className="text-lg font-bold text-gray-900">TireManager</h1>
-                <p className="text-xs text-gray-600">Pro</p>
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setSidebarOpen(false)}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          </div>
-
-          {/* Mobile Navigation */}
-          <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-            {availableNavItems.map((item) => (
-              <NavLink
-                key={item.key}
-                item={item}
-                collapsed={false}
-                active={false}
-                onClick={() => setSidebarOpen(false)}
-              />
-            ))}
-          </nav>
-
-          {/* Mobile User Section */}
-          <div className="p-3 border-t border-gray-200">
-            <div className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-gray-50 cursor-pointer">
-              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
-                <User className="w-4 h-4 text-gray-600" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">{user.name}</p>
-                <p className="text-xs text-gray-600 capitalize">{user.role}</p>
-              </div>
-              <ChevronDown className="w-4 h-4 text-gray-400" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content */}
-      <div className={cn(
-        "flex-1 flex flex-col",
-        "lg:ml-64",
-        sidebarCollapsed && "lg:ml-16"
-      )}>
-        {/* Top Header */}
-        <header className="bg-white border-b border-gray-200 shadow-sm">
-          <div className="flex items-center justify-between px-4 py-3">
-            {/* Left side - Mobile menu + Search */}
-            <div className="flex items-center gap-4">
-              <Button
-                id="mobile-menu-button"
-                variant="ghost"
-                size="sm"
-                onClick={() => setSidebarOpen(true)}
-                className="lg:hidden text-gray-500 hover:text-gray-700"
-              >
-                <Menu className="w-5 h-5" />
-              </Button>
-
-              {/* Desktop collapse button */}
-              {sidebarCollapsed && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={toggleSidebarCollapsed}
-                  className="hidden lg:flex text-gray-500 hover:text-gray-700"
-                >
-                  <Menu className="w-5 h-5" />
-                </Button>
-              )}
-
+            {/* Spacer */}
+            <div className="ml-auto flex items-center gap-2">
               {/* Search */}
-              <div className="hidden md:block relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <div className="relative hidden md:block">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
+                  type="search"
                   placeholder="ค้นหา..."
-                  className="pl-10 w-64 bg-gray-50 border-0 focus:bg-white"
+                  className="w-64 pl-8 bg-background"
                 />
               </div>
-            </div>
 
-            {/* Right side - Notifications + Settings */}
-            <div className="flex items-center gap-3">
-              <Button variant="ghost" size="sm" className="relative">
-                <Bell className="w-5 h-5 text-gray-500" />
-                <Badge 
-                  variant="destructive" 
-                  className="absolute -top-1 -right-1 w-5 h-5 flex items-center justify-center text-xs p-0"
-                >
-                  3
-                </Badge>
-              </Button>
-              <Button variant="ghost" size="sm">
-                <Settings className="w-5 h-5 text-gray-500" />
-              </Button>
+              {/* Notifications */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative">
+                    <Bell className="h-4 w-4" />
+                    <Badge 
+                      variant="destructive" 
+                      className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center text-xs p-0"
+                    >
+                      3
+                    </Badge>
+                    <span className="sr-only">การแจ้งเตือน</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80">
+                  <DropdownMenuLabel>การแจ้งเตือน</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">เช็คลมยาง - รถสิบล้อ 001</p>
+                      <p className="text-xs text-muted-foreground">
+                        ครบกำหนดการเช็คลมยางทุก 2 อาทิตย์
+                      </p>
+                      <p className="text-xs text-muted-foreground">2 ชั่วโมงที่แล้ว</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">ยางใกล้หมดอายุ - เทรลเลอร์ 001</p>
+                      <p className="text-xs text-muted-foreground">
+                        ยางตำแหน่ง L4 ต้องเปลี่ยนภายใน 1 สัปดาห์
+                      </p>
+                      <p className="text-xs text-muted-foreground">5 ชั่วโมงที่แล้ว</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium">สต็อกยางต่ำ</p>
+                      <p className="text-xs text-muted-foreground">
+                        ยาง Bridgestone 11R เหลือ 2 เส้น
+                      </p>
+                      <p className="text-xs text-muted-foreground">1 วันที่แล้ว</p>
+                    </div>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-center">
+                    <span className="text-sm">ดูการแจ้งเตือนทั้งหมด</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              {/* Quick Settings */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <Settings className="h-4 w-4" />
+                    <span className="sr-only">ตั้งค่าด่วน</span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>ตั้งค่าด่วน</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <span>ตั้งค่าการแจ้งเตือน</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>ธีมแสงสี</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>ภาษา</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <span>ตั้งค่าทั้งหมด</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 overflow-auto">
-          <div className="p-6">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
-  );
-}
-
-// Navigation Link Component
-interface NavLinkProps {
-  item: NavItem;
-  collapsed: boolean;
-  active: boolean;
-  onClick?: () => void;
-}
-
-function NavLink({ item, collapsed, active, onClick }: NavLinkProps) {
-  const Icon = item.icon;
-
-  return (
-    <a
-      href={item.href}
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-        active
-          ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700"
-          : "text-gray-700 hover:bg-gray-50 hover:text-gray-900",
-        collapsed && "justify-center"
-      )}
-      title={collapsed ? item.label : undefined}
-    >
-      <Icon className={cn("flex-shrink-0", collapsed ? "w-5 h-5" : "w-4 h-4")} />
-      {!collapsed && (
-        <>
-          <span className="flex-1 truncate">{item.label}</span>
-          {item.badge && (
-            <Badge 
-              variant={active ? "default" : "secondary"} 
-              className="text-xs"
-            >
-              {item.badge}
-            </Badge>
-          )}
-        </>
-      )}
-    </a>
+        {/* Main Content */}
+        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">
+          {children}
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
