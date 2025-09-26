@@ -1,0 +1,37 @@
+// Vehicles and their tire configurations
+model Vehicle {
+  id           String      @id @default(cuid())
+  licensePlate String      @unique
+  vehicleType  VehicleType
+  brand        String?
+  model        String?
+  isActive     Boolean     @default(true)
+  
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  tirePositions      TirePosition[]
+  maintenanceRecords MaintenanceRecord[]
+  tireHistories      TireHistory[]
+  
+  @@map("vehicles")
+  MaintenanceSchedule MaintenanceSchedule[]
+}
+
+// Tire position configuration for each vehicle
+model TirePosition {
+  id            String       @id @default(cuid())
+  vehicleId     String
+  positionCode  String       // L1, R1, L2, R2, etc.
+  positionType  PositionType
+  currentTireId String?      @unique
+  
+  // Relations
+  vehicle     Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  currentTire Tire?   @relation(fields: [currentTireId], references: [id])
+  
+  @@unique([vehicleId, positionCode])
+  @@map("tire_positions")
+}

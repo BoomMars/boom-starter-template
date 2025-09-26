@@ -1,0 +1,54 @@
+
+// Maintenance and service records
+model MaintenanceRecord {
+  id              String          @id @default(cuid())
+  tireId          String?
+  vehicleId       String?
+  maintenanceType MaintenanceType
+  
+  // Service details
+  performedDate DateTime
+  cost          Decimal? @db.Decimal(10, 2)
+  description   String?
+  performedBy   String   // User ID
+  
+  // Reminder system - especially for pressure checks every 2 weeks
+  nextCheckDate DateTime?
+  isReminder    Boolean  @default(false)
+  
+  // Metadata
+  createdAt DateTime @default(now())
+  
+  // Relations
+  tire    Tire?    @relation(fields: [tireId], references: [id], onDelete: Cascade)
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [performedBy], references: [id])
+  
+  @@map("maintenance_records")
+}
+
+
+// Maintenance scheduling and reminders
+model MaintenanceSchedule {
+  id              String          @id @default(cuid())
+  vehicleId       String?
+  maintenanceType MaintenanceType
+  
+  // Schedule configuration
+  frequency       Int             // Days between maintenance
+  lastPerformed   DateTime?
+  nextDue         DateTime
+  isActive        Boolean         @default(true)
+  
+  // Notification settings
+  reminderDays    Int             @default(3) // Days before due to remind
+  
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  vehicle Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  
+  @@map("maintenance_schedules")
+}

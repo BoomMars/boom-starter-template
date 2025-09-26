@@ -1,9 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
   output   = "../generated/prisma"
@@ -13,6 +10,10 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+// ========================================
+// AUTHENTICATION MODELS (Better Auth)
+// ========================================
 
 model User {
   id            String    @id
@@ -25,6 +26,10 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  // Tire Management Relations
+  maintenanceRecords MaintenanceRecord[]
+  createdTires       Tire[] @relation("TireCreatedBy")
+  
   @@unique([email])
   @@map("user")
 }
@@ -72,4 +77,103 @@ model Verification {
   updatedAt  DateTime?
 
   @@map("verification")
+}
+
+
+// Financial transaction tracking
+model Transaction {
+  id          String          @id @default(cuid())
+  tireId      String?
+  type        TransactionType
+  amount      Decimal         @db.Decimal(10, 2)
+  date        DateTime
+  description String?
+  reference   String?         // Invoice/receipt number
+  category    String?         // For additional categorization
+  
+  // Metadata
+  createdAt DateTime @default(now())
+  
+  // Relations
+  tire Tire? @relation(fields: [tireId], references: [id], onDelete: Cascade)
+  
+  @@map("transactions")
+}
+
+// Tire suppliers/shops
+model Supplier {
+  id      String @id @default(cuid())
+  name    String @unique
+  contact String?
+  address String?
+  phone   String?
+  email   String?
+  
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  tires Tire[]
+  
+  @@map("suppliers")
+}
+
+
+// ========================================
+// ENUMS
+// ========================================
+
+enum VehicleType {
+  TRUCK // รถสิบล้อ - 900, 1000 tires
+  TRAILER        // เทลเลอร์ - 11R, 295/80 tires
+  PICKUP_TRUCK   // รถกระบะ - regular/cargo tires
+  
+  @@map("vehicle_type")
+}
+
+enum PositionType {
+  FRONT // คู่หน้า - usually Bridgestone 11R
+  REAR  // ยางหลัง - usually LingLong 11R
+  
+  @@map("position_type")
+}
+
+enum TireStatus {
+  NEW       // ใหม่ - newly purchased
+  IN_USE    // ใช้อยู่ - currently installed on vehicle
+  WAREHOUSE // พร้อมขาย - ready for sale, in storage
+  DISPOSED  // หมดสภาพ - end of life
+  
+  @@map("tire_status")
+}
+
+enum TireCondition {
+  EXCELLENT // Like new condition
+  GOOD      // Normal wear
+  FAIR      // Some wear but still usable
+  POOR      // Significant wear, needs attention
+  DAMAGED   // Needs repair or replacement
+  
+  @@map("tire_condition")
+}
+
+enum MaintenanceType {
+  PRESSURE_CHECK // เช็คลม - every 2 weeks
+  ROTATION      // สลับยาง - tire rotation
+  PATCH         // ปะยาง - tire patching/repair
+  REPLACEMENT   // เปลี่ยนยาง - tire replacement
+  FLIP          // กลับหน้ายาง - tire flipping
+  INSPECTION    // ตรวจสอบ - general inspection
+  
+  @@map("maintenance_type")
+}
+
+enum TransactionType {
+  PURCHASE    // ซื้อ - buying new tires
+  MAINTENANCE // ซ่อม - maintenance costs
+  SALE        // ขาย - selling used tires
+  DISPOSAL    // ทิ้ง - disposal costs
+  
+  @@map("transaction_type")
 }
