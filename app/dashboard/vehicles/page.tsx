@@ -520,7 +520,7 @@ function VehicleVisualization({
   />;
 }
 
-// Truck Visualization
+// Truck Visualization - Fixed positioning
 function TruckVisualization({ 
   tirePositions, 
   selectedPosition, 
@@ -534,18 +534,18 @@ function TruckVisualization({
     <div className="flex flex-col items-center space-y-6">
       <div className="relative p-8">
         {/* Truck Body */}
-        <div className="w-96 h-80 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
+        <div className="w-80 h-96 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
           
           {/* Cab */}
-          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-24 h-12 bg-primary/20 rounded-t-lg border-2 border-foreground/20">
+          <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-20 h-12 bg-primary/20 rounded-t-lg border-2 border-foreground/20">
             <div className="text-xs text-center pt-2 font-semibold text-muted-foreground">
               <Truck className="w-4 h-4 mx-auto" />
             </div>
           </div>
           
           {/* Front Axle - Positions L1, R1 */}
-          <div className="absolute top-12 left-0 right-0 flex justify-between px-2">
-            <div className="flex flex-col gap-2 -ml-8">
+          <div className="absolute top-8 left-0 right-0 flex justify-between">
+            <div className="flex flex-col gap-1 -ml-8">
               {tirePositions.filter(t => t.pos === 'L1').map(tire => (
                 <TireComponent 
                   key={tire.pos} 
@@ -555,7 +555,7 @@ function TruckVisualization({
                 />
               ))}
             </div>
-            <div className="flex flex-col gap-2 -mr-8">
+            <div className="flex flex-col gap-1 -mr-8">
               {tirePositions.filter(t => t.pos === 'R1').map(tire => (
                 <TireComponent 
                   key={tire.pos} 
@@ -567,40 +567,108 @@ function TruckVisualization({
             </div>
           </div>
 
-          {/* Rear Axles */}
-          {[2, 3, 4, 5].map((axle, index) => (
-            <div key={axle} className={`absolute left-0 right-0 flex justify-between px-2`} style={{top: `${32 + (index * 16)}px`}}>
-              <div className="flex flex-col gap-1 -ml-10">
-                {tirePositions.filter(t => t.pos === `L${axle}`).map(tire => (
-                  <TireComponent 
-                    key={tire.pos} 
-                    tire={tire} 
-                    onClick={() => onPositionSelect(tire.pos)} 
-                    selected={selectedPosition === tire.pos} 
-                    dual 
-                  />
-                ))}
-              </div>
-              <div className="flex flex-col gap-1 -mr-10">
-                {tirePositions.filter(t => t.pos === `R${axle}`).map(tire => (
-                  <TireComponent 
-                    key={tire.pos} 
-                    tire={tire} 
-                    onClick={() => onPositionSelect(tire.pos)} 
-                    selected={selectedPosition === tire.pos} 
-                    dual 
-                  />
-                ))}
-              </div>
+          {/* Rear Axle 1 - Positions L2, R2 */}
+          <div className="absolute top-28 left-0 right-0 flex justify-between">
+            <div className="flex flex-col gap-1 -ml-8">
+              {tirePositions.filter(t => t.pos === 'L2').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
             </div>
-          ))}
+            <div className="flex flex-col gap-1 -mr-8">
+              {tirePositions.filter(t => t.pos === 'R2').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Rear Axle 2 - Positions L3, R3 */}
+          <div className="absolute top-48 left-0 right-0 flex justify-between">
+            <div className="flex flex-col gap-1 -ml-8">
+              {tirePositions.filter(t => t.pos === 'L3').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+            <div className="flex flex-col gap-1 -mr-8">
+              {tirePositions.filter(t => t.pos === 'R3').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Rear Axle 3 - Positions L4, R4 */}
+          <div className="absolute top-68 left-0 right-0 flex justify-between">
+            <div className="flex flex-col gap-1 -ml-8">
+              {tirePositions.filter(t => t.pos === 'L4').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+            <div className="flex flex-col gap-1 -mr-8">
+              {tirePositions.filter(t => t.pos === 'R4').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Rear Axle 4 - Positions L5, R5 */}
+          <div className="absolute top-88 left-0 right-0 flex justify-between">
+            <div className="flex flex-col gap-1 -ml-8">
+              {tirePositions.filter(t => t.pos === 'L5').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+            <div className="flex flex-col gap-1 -mr-8">
+              {tirePositions.filter(t => t.pos === 'R5').map(tire => (
+                <TireComponent 
+                  key={tire.pos} 
+                  tire={tire} 
+                  onClick={() => onPositionSelect(tire.pos)} 
+                  selected={selectedPosition === tire.pos} 
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-// Pickup Visualization
+// Pickup Visualization - Fixed positioning
 function PickupVisualization({ 
   tirePositions, 
   selectedPosition, 
@@ -624,7 +692,7 @@ function PickupVisualization({
           </div>
           
           {/* Front Wheels */}
-          <div className="absolute top-8 left-0 right-0 flex justify-between px-2">
+          <div className="absolute top-8 left-0 right-0 flex justify-between">
             <div className="-ml-6">
               {tirePositions.filter(t => t.pos === 'FL').map(tire => (
                 <TireComponent 
@@ -632,7 +700,6 @@ function PickupVisualization({
                   tire={tire} 
                   onClick={() => onPositionSelect(tire.pos)} 
                   selected={selectedPosition === tire.pos} 
-                  size="small"
                 />
               ))}
             </div>
@@ -643,14 +710,13 @@ function PickupVisualization({
                   tire={tire} 
                   onClick={() => onPositionSelect(tire.pos)} 
                   selected={selectedPosition === tire.pos} 
-                  size="small"
                 />
               ))}
             </div>
           </div>
 
           {/* Rear Wheels */}
-          <div className="absolute bottom-8 left-0 right-0 flex justify-between px-2">
+          <div className="absolute bottom-8 left-0 right-0 flex justify-between">
             <div className="-ml-6">
               {tirePositions.filter(t => t.pos === 'RL').map(tire => (
                 <TireComponent 
@@ -658,7 +724,6 @@ function PickupVisualization({
                   tire={tire} 
                   onClick={() => onPositionSelect(tire.pos)} 
                   selected={selectedPosition === tire.pos} 
-                  size="small"
                 />
               ))}
             </div>
@@ -669,7 +734,6 @@ function PickupVisualization({
                   tire={tire} 
                   onClick={() => onPositionSelect(tire.pos)} 
                   selected={selectedPosition === tire.pos} 
-                  size="small"
                 />
               ))}
             </div>
@@ -680,25 +744,16 @@ function PickupVisualization({
   );
 }
 
-// Tire Component
+// Simplified Tire Component - Single size for all
 function TireComponent({ 
   tire, 
   onClick, 
-  selected, 
-  dual = false,
-  size = "normal"
+  selected 
 }: { 
   tire: TirePosition; 
   onClick: () => void; 
   selected: boolean; 
-  dual?: boolean;
-  size?: "normal" | "small";
 }) {
-  const sizeClasses = {
-    normal: dual ? 'w-16 h-14' : 'w-12 h-10',
-    small: 'w-10 h-8'
-  };
-  
   const statusColors = {
     good: 'bg-success/20 border-success hover:bg-success/30',
     warning: 'bg-warning/20 border-warning hover:bg-warning/30',
@@ -709,8 +764,7 @@ function TireComponent({
   return (
     <div 
       className={cn(
-        sizeClasses[size],
-        "rounded-lg border-2 cursor-pointer transition-all hover:scale-105 relative",
+        "w-20 h-16 rounded-lg border-2 cursor-pointer transition-all hover:scale-105 relative",
         statusColors[tire.status],
         selected ? "ring-2 ring-primary shadow-soft-lg transform scale-110" : ""
       )}
@@ -719,8 +773,8 @@ function TireComponent({
     >
       <div className="flex flex-col items-center justify-center h-full text-xs font-bold text-foreground">
         <span>{tire.pos}</span>
-        {dual && tire.brand && (
-          <span className="text-[10px] opacity-75">{tire.brand.slice(0,3)}</span>
+        {tire.brand && (
+          <span className="text-[8px] opacity-75">{tire.brand.slice(0,2)}</span>
         )}
       </div>
       
