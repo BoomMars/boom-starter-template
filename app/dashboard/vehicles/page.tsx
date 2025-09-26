@@ -42,7 +42,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { TireStatusLegend, TruckVisualization } from "@/components/vehicles/TruckVisualization";
+import { TireStatusLegend, VehicleVisualization } from "@/components/vehicles/VehicleVisualization";
 
 // Types
 interface Vehicle {
@@ -86,7 +86,7 @@ interface MaintenanceRecord {
   tirePosition?: string;
 }
 
-// Updated Sample Data with wheel counts
+// Updated Sample Data with more vehicle types including trailers
 const vehicles: Vehicle[] = [
   {
     id: 'truck-001',
@@ -158,9 +158,37 @@ const vehicles: Vehicle[] = [
     lastMaintenance: '2024-09-22',
     mileage: 45000
   },
+  {
+    id: 'trailer-001',
+    name: 'รถพ่วง 001',
+    type: 'TRAILER',
+    licensePlate: 'กด-9999',
+    brand: 'Custom',
+    model: 'Semi-Trailer',
+    wheelCount: 12,
+    isActive: true,
+    totalTires: 12,
+    tiresNeedingAttention: 1,
+    lastMaintenance: '2024-09-21',
+    mileage: 0 // Trailers don't have engines
+  },
+  {
+    id: 'trailer-002',
+    name: 'รถพ่วง 002',
+    type: 'TRAILER',
+    licensePlate: 'กด-8888',
+    brand: 'Custom',
+    model: 'Full-Trailer',
+    wheelCount: 10,
+    isActive: true,
+    totalTires: 10,
+    tiresNeedingAttention: 2,
+    lastMaintenance: '2024-09-16',
+    mileage: 0
+  },
 ];
 
-// Updated tire positions with axle information
+// Updated tire positions with trailers
 const tirePositions: Record<string, TirePosition[]> = {
   'truck-001': [
     // Front axle
@@ -211,6 +239,38 @@ const tirePositions: Record<string, TirePosition[]> = {
     { pos: 'FR', status: 'good', serial: 'TO002', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 1, isInnerTire: false },
     { pos: 'RL', status: 'good', serial: 'TO003', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 2, isInnerTire: false },
     { pos: 'RR', status: 'good', serial: 'TO004', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 2, isInnerTire: false },
+  ],
+  'trailer-001': [
+    // 12-wheel trailer - no front axles, all rear
+    { pos: 'L1', status: 'good', serial: 'TR401', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: false },
+    { pos: 'L2', status: 'good', serial: 'TR402', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: true },
+    { pos: 'R1', status: 'good', serial: 'TR403', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: false },
+    { pos: 'R2', status: 'good', serial: 'TR404', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: true },
+    
+    { pos: 'L3', status: 'good', serial: 'TR405', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: false },
+    { pos: 'L4', status: 'warning', serial: 'TR406', brand: 'LingLong', size: '295/80', age: '9 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 22000, installDate: '2023-12-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: true },
+    { pos: 'R3', status: 'good', serial: 'TR407', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: false },
+    { pos: 'R4', status: 'good', serial: 'TR408', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: true },
+    
+    { pos: 'L5', status: 'good', serial: 'TR409', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: false },
+    { pos: 'L6', status: 'good', serial: 'TR410', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: true },
+    { pos: 'R5', status: 'good', serial: 'TR411', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: false },
+    { pos: 'R6', status: 'good', serial: 'TR412', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: true },
+  ],
+  'trailer-002': [
+    // 10-wheel trailer positions
+    { pos: 'L1', status: 'good', serial: 'TR501', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: false },
+    { pos: 'L2', status: 'warning', serial: 'TR502', brand: 'LingLong', size: '295/80', age: '11 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 28000, installDate: '2023-10-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: true },
+    { pos: 'R1', status: 'good', serial: 'TR503', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: false },
+    { pos: 'R2', status: 'warning', serial: 'TR504', brand: 'LingLong', size: '295/80', age: '11 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 28000, installDate: '2023-10-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: true },
+    
+    { pos: 'L3', status: 'good', serial: 'TR505', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: false },
+    { pos: 'L4', status: 'good', serial: 'TR506', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: true },
+    { pos: 'R3', status: 'good', serial: 'TR507', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: false },
+    { pos: 'R4', status: 'good', serial: 'TR508', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: true },
+    
+    { pos: 'L5', status: 'good', serial: 'TR509', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 3, isInnerTire: false },
+    { pos: 'R5', status: 'good', serial: 'TR510', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 3, isInnerTire: false },
   ]
 };
 
@@ -239,6 +299,22 @@ const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
       performedBy: 'ช่างสมพงษ์',
       cost: 800,
       notes: 'สลับยางหน้า-หลัง'
+    }
+  ],
+  'trailer-001': [
+    {
+      id: '1',
+      type: 'PRESSURE_CHECK',
+      date: '2024-09-21',
+      performedBy: 'ช่างสมชาย',
+      notes: 'เช็คลมยางทุกตำแหน่ง - ปกติ'
+    },
+    {
+      id: '2',
+      type: 'INSPECTION',
+      date: '2024-09-15',
+      performedBy: 'ช่างสมพงษ์',
+      notes: 'ตรวจสอบสภาพยางรายเดือน'
     }
   ]
 };
@@ -272,7 +348,7 @@ export default function VehiclesPage() {
         <div>
           <h1 className="text-3xl font-bold tracking-tight">จัดการยางรถ</h1>
           <p className="text-muted-foreground">
-            ติดตาม สถานะ และบำรุงรักษายางของรถบรรทุก
+            ติดตาม สถานะ และบำรุงรักษายางของรถบรรทุก รถพ่วง และรถกระบะ
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -297,7 +373,7 @@ export default function VehiclesPage() {
           <CardContent>
             <div className="text-2xl font-bold">{vehicles.length}</div>
             <p className="text-xs text-muted-foreground">
-              +1 จากเดือนที่แล้ว
+              {vehicles.filter(v => v.type === 'TRUCK').length} บรรทุก, {vehicles.filter(v => v.type === 'TRAILER').length} พ่วง, {vehicles.filter(v => v.type === 'PICKUP').length} กระบะ
             </p>
           </CardContent>
         </Card>
@@ -374,6 +450,7 @@ export default function VehiclesPage() {
                 <SelectContent>
                   <SelectItem value="all">ทั้งหมด</SelectItem>
                   <SelectItem value="TRUCK">รถบรรทุก</SelectItem>
+                  <SelectItem value="TRAILER">รถพ่วง</SelectItem>
                   <SelectItem value="PICKUP">กระบะ</SelectItem>
                   <SelectItem value="4">4 ล้อ</SelectItem>
                   <SelectItem value="6">6 ล้อ</SelectItem>
@@ -403,16 +480,18 @@ export default function VehiclesPage() {
                     <div className="flex items-center gap-2">
                       <h3 className="font-semibold text-sm">{vehicle.name}</h3>
                       <Badge variant="secondary" className="text-xs">
-                        {vehicle.wheelCount} ล้อ
+                        {getVehicleTypeLabel(vehicle.type)} {vehicle.wheelCount} ล้อ
                       </Badge>
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {vehicle.licensePlate} • {vehicle.brand} {vehicle.model}
                     </p>
                     <div className="flex items-center gap-4 text-xs">
-                      <span className="text-muted-foreground">
-                        {vehicle.mileage.toLocaleString()} km
-                      </span>
+                      {vehicle.type !== 'TRAILER' && (
+                        <span className="text-muted-foreground">
+                          {vehicle.mileage.toLocaleString()} km
+                        </span>
+                      )}
                       <span className="text-muted-foreground">
                         ตรวจล่าสุด: {new Date(vehicle.lastMaintenance).toLocaleDateString('th-TH')}
                       </span>
@@ -469,22 +548,13 @@ export default function VehiclesPage() {
             </div>
           </CardHeader>
           <CardContent>
-            {/* Use the new TruckVisualization component */}
-            {selectedVehicle.type === 'PICKUP' ? (
-              <PickupVisualization 
-                vehicle={selectedVehicle}
-                tirePositions={tirePositions[selectedVehicle.id] || []}
-                selectedPosition={selectedTirePosition}
-                onPositionSelect={setSelectedTirePosition}
-              />
-            ) : (
-              <TruckVisualization 
-                vehicle={selectedVehicle}
-                tirePositions={tirePositions[selectedVehicle.id] || []}
-                selectedPosition={selectedTirePosition}
-                onPositionSelect={setSelectedTirePosition}
-              />
-            )}
+            {/* Use the new VehicleVisualization component */}
+            <VehicleVisualization 
+              vehicle={selectedVehicle}
+              tirePositions={tirePositions[selectedVehicle.id] || []}
+              selectedPosition={selectedTirePosition}
+              onPositionSelect={setSelectedTirePosition}
+            />
             
             {/* Status Legend */}
             <div className="mt-6">
@@ -527,136 +597,6 @@ export default function VehiclesPage() {
         vehicle={selectedVehicle}
         history={maintenanceHistory[selectedVehicle.id] || []}
       />
-    </div>
-  );
-}
-
-// Pickup Visualization (keeping existing logic for pickup trucks)
-function PickupVisualization({ 
-  vehicle,
-  tirePositions, 
-  selectedPosition, 
-  onPositionSelect 
-}: {
-  vehicle: Vehicle;
-  tirePositions: TirePosition[];
-  selectedPosition: string | null;
-  onPositionSelect: (position: string) => void;
-}) {
-  return (
-    <div className="flex flex-col items-center space-y-6">
-      <div className="text-center">
-        <h3 className="text-lg font-semibold text-gray-800">{vehicle.name}</h3>
-        <p className="text-sm text-gray-600">
-          {vehicle.brand} | {vehicle.licensePlate} | รถกระบะ 4 ล้อ
-        </p>
-      </div>
-
-      <div className="relative p-8">
-        {/* Pickup Body */}
-        <div className="w-64 h-48 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-info/5 to-info/10 relative shadow-soft">
-          
-          {/* Cab */}
-          <div className="absolute -top-4 left-4 w-16 h-8 bg-info/20 rounded-t-md border-2 border-foreground/20">
-            <div className="text-xs text-center pt-1">
-              <Truck className="w-3 h-3 mx-auto" />
-            </div>
-          </div>
-          
-          {/* Front Wheels */}
-          <div className="absolute top-8 left-0 right-0 flex justify-between">
-            <div className="-ml-6">
-              {getTiresByPosition(tirePositions, 'FL').map(tire => (
-                <TireComponent 
-                  key={tire.pos} 
-                  tire={tire} 
-                  onClick={() => onPositionSelect(tire.pos)} 
-                  selected={selectedPosition === tire.pos} 
-                />
-              ))}
-            </div>
-            <div className="-mr-6">
-              {getTiresByPosition(tirePositions, 'FR').map(tire => (
-                <TireComponent 
-                  key={tire.pos} 
-                  tire={tire} 
-                  onClick={() => onPositionSelect(tire.pos)} 
-                  selected={selectedPosition === tire.pos} 
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Rear Wheels */}
-          <div className="absolute bottom-8 left-0 right-0 flex justify-between">
-            <div className="-ml-6">
-              {getTiresByPosition(tirePositions, 'RL').map(tire => (
-                <TireComponent 
-                  key={tire.pos} 
-                  tire={tire} 
-                  onClick={() => onPositionSelect(tire.pos)} 
-                  selected={selectedPosition === tire.pos} 
-                />
-              ))}
-            </div>
-            <div className="-mr-6">
-              {getTiresByPosition(tirePositions, 'RR').map(tire => (
-                <TireComponent 
-                  key={tire.pos} 
-                  tire={tire} 
-                  onClick={() => onPositionSelect(tire.pos)} 
-                  selected={selectedPosition === tire.pos} 
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Tire Component for pickup (single size)
-function TireComponent({ 
-  tire, 
-  onClick, 
-  selected 
-}: { 
-  tire: TirePosition; 
-  onClick: () => void; 
-  selected: boolean; 
-}) {
-  const statusColors = {
-    good: 'bg-success/20 border-success hover:bg-success/30',
-    warning: 'bg-warning/20 border-warning hover:bg-warning/30',
-    critical: 'bg-destructive/20 border-destructive hover:bg-destructive/30',
-    empty: 'bg-muted border-muted-foreground hover:bg-muted/80',
-  };
-
-  return (
-    <div 
-      className={cn(
-        "w-16 h-12 rounded-lg border-2 cursor-pointer transition-all hover:scale-105 relative",
-        statusColors[tire.status],
-        selected ? "ring-2 ring-primary shadow-soft-lg transform scale-110 z-10" : ""
-      )}
-      onClick={onClick}
-      title={`${tire.pos}: ${tire.serial || 'ว่าง'} (${tire.brand || 'N/A'})`}
-    >
-      <div className="flex flex-col items-center justify-center h-full text-xs font-bold text-foreground">
-        <span>{tire.pos}</span>
-        {tire.brand && (
-          <span className="text-[8px] opacity-75">{tire.brand.slice(0,3)}</span>
-        )}
-      </div>
-      
-      {/* Status indicators */}
-      {tire.status === 'critical' && (
-        <div className="absolute -top-1 -right-1 w-2 h-2 bg-destructive rounded-full border border-background animate-pulse" />
-      )}
-      {tire.status === 'warning' && (
-        <div className="absolute -top-1 -right-1 w-2 h-2 bg-warning rounded-full border border-background" />
-      )}
     </div>
   );
 }
@@ -894,7 +834,7 @@ function HistoryDialog({
         <DialogHeader>
           <DialogTitle>ประวัติการบำรุงรักษา</DialogTitle>
           <DialogDescription>
-            {vehicle.name} - {vehicle.licensePlate} ({vehicle.wheelCount} ล้อ)
+            {vehicle.name} - {vehicle.licensePlate} ({getVehicleTypeLabel(vehicle.type)} {vehicle.wheelCount} ล้อ)
           </DialogDescription>
         </DialogHeader>
         <div className="max-h-96 overflow-y-auto space-y-4">
@@ -945,8 +885,13 @@ function HistoryDialog({
 }
 
 // Helper Functions
-function getTiresByPosition(tirePositions: TirePosition[], position: string): TirePosition[] {
-  return tirePositions.filter(tire => tire.pos === position);
+function getVehicleTypeLabel(type: 'TRUCK' | 'TRAILER' | 'PICKUP'): string {
+  const labels = {
+    TRUCK: 'รถบรรทุก',
+    TRAILER: 'รถพ่วง',
+    PICKUP: 'รถกระบะ',
+  };
+  return labels[type];
 }
 
 function getStatusClasses(status: string): string {

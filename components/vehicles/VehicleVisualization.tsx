@@ -1,4 +1,4 @@
-// components/vehicles/TruckVisualization.tsx
+// components/vehicles/VehicleVisualization.tsx
 
 "use client";
 
@@ -34,44 +34,44 @@ interface TirePosition {
   isInnerTire: boolean;
 }
 
-interface TruckVisualizationProps {
+interface VehicleVisualizationProps {
   vehicle: Vehicle;
   tirePositions: TirePosition[];
   selectedPosition: string | null;
   onPositionSelect: (position: string) => void;
 }
 
-export function TruckVisualization({ 
+export function VehicleVisualization({ 
   vehicle, 
   tirePositions, 
   selectedPosition, 
   onPositionSelect 
-}: TruckVisualizationProps) {
+}: VehicleVisualizationProps) {
   // Route to appropriate visualization based on wheel count
   switch (vehicle.wheelCount) {
     case 4:
-      return <Truck4WheelVisualization 
+      return <Vehicle4WheelVisualization 
         vehicle={vehicle}
         tirePositions={tirePositions}
         selectedPosition={selectedPosition}
         onPositionSelect={onPositionSelect}
       />;
     case 6:
-      return <Truck6WheelVisualization 
+      return <Vehicle6WheelVisualization 
         vehicle={vehicle}
         tirePositions={tirePositions}
         selectedPosition={selectedPosition}
         onPositionSelect={onPositionSelect}
       />;
     case 10:
-      return <Truck10WheelVisualization 
+      return <Vehicle10WheelVisualization 
         vehicle={vehicle}
         tirePositions={tirePositions}
         selectedPosition={selectedPosition}
         onPositionSelect={onPositionSelect}
       />;
     case 12:
-      return <Truck12WheelVisualization 
+      return <Vehicle12WheelVisualization 
         vehicle={vehicle}
         tirePositions={tirePositions}
         selectedPosition={selectedPosition}
@@ -84,33 +84,39 @@ export function TruckVisualization({
   }
 }
 
-// 4-Wheel Truck (รถบรรทุก 4 ล้อ)
-function Truck4WheelVisualization({ 
+// 4-Wheel Vehicle (รถยนต์/รถกระบะ/รถบรรทุกเล็ก 4 ล้อ)
+function Vehicle4WheelVisualization({ 
   vehicle, 
   tirePositions, 
   selectedPosition, 
   onPositionSelect 
-}: TruckVisualizationProps) {
+}: VehicleVisualizationProps) {
+  // Determine if it's a pickup truck for different positioning
+  const isPickup = vehicle.type === 'PICKUP';
+  
   return (
     <div className="flex flex-col items-center space-y-6">
       <div className="text-center">
         <h3 className="text-lg font-semibold text-gray-800">{vehicle.name}</h3>
         <p className="text-sm text-gray-600">
-          {vehicle.brand} | {vehicle.licensePlate} | รถบรรทุก 4 ล้อ
+          {vehicle.brand} | {vehicle.licensePlate} | {getVehicleTypeLabel(vehicle.type)} 4 ล้อ
         </p>
       </div>
 
       <div className="relative p-8">
-        {/* Truck Body - Smaller for 4-wheel */}
-        <div className="w-48 h-64 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
+        {/* Vehicle Body - Smaller for 4-wheel */}
+        <div className={cn(
+          "border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft",
+          isPickup ? "w-48 h-64" : "w-52 h-72"
+        )}>
           
           {/* Cab */}
-          <TruckCab />
+          <VehicleCab vehicleType={vehicle.type} />
           
-          {/* Front Axle - L1, R1 */}
+          {/* Front Axle - FL/L1, FR/R1 */}
           <div className="absolute top-12 left-0 right-0 flex justify-between">
             <div className="-ml-6">
-              {getTiresByPosition(tirePositions, 'L1').map(tire => (
+              {(isPickup ? getTiresByPosition(tirePositions, 'FL') : getTiresByPosition(tirePositions, 'L1')).map(tire => (
                 <TireComponent 
                   key={tire.pos} 
                   tire={tire} 
@@ -120,7 +126,7 @@ function Truck4WheelVisualization({
               ))}
             </div>
             <div className="-mr-6">
-              {getTiresByPosition(tirePositions, 'R1').map(tire => (
+              {(isPickup ? getTiresByPosition(tirePositions, 'FR') : getTiresByPosition(tirePositions, 'R1')).map(tire => (
                 <TireComponent 
                   key={tire.pos} 
                   tire={tire} 
@@ -131,10 +137,10 @@ function Truck4WheelVisualization({
             </div>
           </div>
 
-          {/* Rear Axle - L2, R2 */}
+          {/* Rear Axle - RL/L2, RR/R2 */}
           <div className="absolute bottom-12 left-0 right-0 flex justify-between">
             <div className="-ml-6">
-              {getTiresByPosition(tirePositions, 'L2').map(tire => (
+              {(isPickup ? getTiresByPosition(tirePositions, 'RL') : getTiresByPosition(tirePositions, 'L2')).map(tire => (
                 <TireComponent 
                   key={tire.pos} 
                   tire={tire} 
@@ -144,7 +150,7 @@ function Truck4WheelVisualization({
               ))}
             </div>
             <div className="-mr-6">
-              {getTiresByPosition(tirePositions, 'R2').map(tire => (
+              {(isPickup ? getTiresByPosition(tirePositions, 'RR') : getTiresByPosition(tirePositions, 'R2')).map(tire => (
                 <TireComponent 
                   key={tire.pos} 
                   tire={tire} 
@@ -160,28 +166,28 @@ function Truck4WheelVisualization({
   );
 }
 
-// 6-Wheel Truck (รถบรรทุก 6 ล้อ)
-function Truck6WheelVisualization({ 
+// 6-Wheel Vehicle (รถบรรทุก 6 ล้อ)
+function Vehicle6WheelVisualization({ 
   vehicle, 
   tirePositions, 
   selectedPosition, 
   onPositionSelect 
-}: TruckVisualizationProps) {
+}: VehicleVisualizationProps) {
   return (
     <div className="flex flex-col items-center space-y-6">
       <div className="text-center">
         <h3 className="text-lg font-semibold text-gray-800">{vehicle.name}</h3>
         <p className="text-sm text-gray-600">
-          {vehicle.brand} | {vehicle.licensePlate} | รถบรรทุก 6 ล้อ
+          {vehicle.brand} | {vehicle.licensePlate} | {getVehicleTypeLabel(vehicle.type)} 6 ล้อ
         </p>
       </div>
 
       <div className="relative p-8">
-        {/* Truck Body - Medium for 6-wheel */}
+        {/* Vehicle Body - Medium for 6-wheel */}
         <div className="w-56 h-80 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
           
           {/* Cab */}
-          <TruckCab />
+          <VehicleCab vehicleType={vehicle.type} />
           
           {/* Front Axle - L1, R1 */}
           <div className="absolute top-12 left-0 right-0 flex justify-between">
@@ -256,28 +262,28 @@ function Truck6WheelVisualization({
   );
 }
 
-// 10-Wheel Truck (รถบรรทุก 10 ล้อ)
-function Truck10WheelVisualization({ 
+// 10-Wheel Vehicle (รถบรรทุก/รถพ่วง 10 ล้อ)
+function Vehicle10WheelVisualization({ 
   vehicle, 
   tirePositions, 
   selectedPosition, 
   onPositionSelect 
-}: TruckVisualizationProps) {
+}: VehicleVisualizationProps) {
   return (
     <div className="flex flex-col items-center space-y-6">
       <div className="text-center">
         <h3 className="text-lg font-semibold text-gray-800">{vehicle.name}</h3>
         <p className="text-sm text-gray-600">
-          {vehicle.brand} | {vehicle.licensePlate} | รถบรรทุก 10 ล้อ
+          {vehicle.brand} | {vehicle.licensePlate} | {getVehicleTypeLabel(vehicle.type)} 10 ล้อ
         </p>
       </div>
 
       <div className="relative p-8">
-        {/* Truck Body - Large for 10-wheel */}
+        {/* Vehicle Body - Large for 10-wheel */}
         <div className="w-64 h-96 border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
           
           {/* Cab */}
-          <TruckCab />
+          <VehicleCab vehicleType={vehicle.type} />
           
           {/* Front Axle - L1, R1 */}
           <div className="absolute top-12 left-0 right-0 flex justify-between">
@@ -396,28 +402,28 @@ function Truck10WheelVisualization({
   );
 }
 
-// 12-Wheel Truck (รถบรรทุก 12 ล้อ)
-function Truck12WheelVisualization({ 
+// 12-Wheel Vehicle (รถบรรทุก/รถพ่วง 12 ล้อ)
+function Vehicle12WheelVisualization({ 
   vehicle, 
   tirePositions, 
   selectedPosition, 
   onPositionSelect 
-}: TruckVisualizationProps) {
+}: VehicleVisualizationProps) {
   return (
     <div className="flex flex-col items-center space-y-6">
       <div className="text-center">
         <h3 className="text-lg font-semibold text-gray-800">{vehicle.name}</h3>
         <p className="text-sm text-gray-600">
-          {vehicle.brand} | {vehicle.licensePlate} | รถบรรทุก 12 ล้อ
+          {vehicle.brand} | {vehicle.licensePlate} | {getVehicleTypeLabel(vehicle.type)} 12 ล้อ
         </p>
       </div>
 
       <div className="relative p-8">
-        {/* Truck Body - Extra large for 12-wheel */}
+        {/* Vehicle Body - Extra large for 12-wheel */}
         <div className="w-72 h-[420px] border-2 border-foreground/20 rounded-lg bg-gradient-to-b from-primary/5 to-primary/10 relative shadow-soft">
           
           {/* Cab */}
-          <TruckCab />
+          <VehicleCab vehicleType={vehicle.type} />
           
           {/* Front Axle 1 - L1, R1 */}
           <div className="absolute top-12 left-0 right-0 flex justify-between">
@@ -560,8 +566,19 @@ function Truck12WheelVisualization({
   );
 }
 
-// Reusable Truck Cab Component
-function TruckCab() {
+// Reusable Vehicle Cab Component
+function VehicleCab({ vehicleType }: { vehicleType: 'TRUCK' | 'TRAILER' | 'PICKUP' }) {
+  if (vehicleType === 'TRAILER') {
+    // Trailers don't have cabs, just a connection point
+    return (
+      <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 w-16 h-8 bg-warning/20 rounded-t-md border-2 border-foreground/20">
+        <div className="text-xs text-center pt-1 font-semibold text-muted-foreground">
+          <div className="w-3 h-3 bg-warning rounded-full mx-auto" title="จุดเชื่อมต่อ" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-20 h-12 bg-primary/20 rounded-t-lg border-2 border-foreground/20">
       <div className="text-xs text-center pt-2 font-semibold text-muted-foreground">
@@ -624,9 +641,18 @@ function TireComponent({
   );
 }
 
-// Helper function to get tires by position
+// Helper functions
 function getTiresByPosition(tirePositions: TirePosition[], position: string): TirePosition[] {
   return tirePositions.filter(tire => tire.pos === position);
+}
+
+function getVehicleTypeLabel(type: 'TRUCK' | 'TRAILER' | 'PICKUP'): string {
+  const labels = {
+    TRUCK: 'รถบรรทุก',
+    TRAILER: 'รถพ่วง',
+    PICKUP: 'รถกระบะ',
+  };
+  return labels[type];
 }
 
 // Status Legend Component (reusable)
