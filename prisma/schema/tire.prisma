@@ -1,4 +1,4 @@
-// prisma\tire.prisma
+// prisma/schema/tire.prisma - Tire related models
 
 // Core tire entity - tracks individual tires by serial number
 model Tire {
@@ -20,10 +20,10 @@ model Tire {
   totalMileage  Int           @default(0)
   
   // Additional tracking fields from requirements
-  installationCost Decimal? @db.Decimal(10, 2)
+  installationCost     Decimal? @db.Decimal(10, 2)
   totalMaintenanceCost Decimal? @db.Decimal(10, 2)
-  salePrice     Decimal? @db.Decimal(10, 2)
-  saleDate      DateTime?
+  salePrice            Decimal? @db.Decimal(10, 2)
+  saleDate             DateTime?
   
   // Lifecycle tracking
   createdAt DateTime @default(now())

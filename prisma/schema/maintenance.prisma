@@ -1,4 +1,4 @@
-// prisma\maintenance.prisma
+// prisma/schema/maintenance.prisma - Maintenance related models
 
 // Maintenance and service records
 model MaintenanceRecord {
@@ -27,7 +27,6 @@ model MaintenanceRecord {
   
   @@map("maintenance_records")
 }
-
 
 // Maintenance scheduling and reminders
 model MaintenanceSchedule {

@@ -1,0 +1,55 @@
+// prisma/schema/enums.prisma - All enum definitions
+
+enum VehicleType {
+  TRUCK      // รถสิบล้อ - 900, 1000 tires
+  TRAILER    // เทลเลอร์ - 11R, 295/80 tires
+  PICKUP_TRUCK // รถกระบะ - regular/cargo tires
+  
+  @@map("vehicle_type")
+}
+
+enum PositionType {
+  FRONT // คู่หน้า - usually Bridgestone 11R
+  REAR  // ยางหลัง - usually LingLong 11R
+  
+  @@map("position_type")
+}
+
+enum TireStatus {
+  NEW       // ใหม่ - newly purchased
+  IN_USE    // ใช้อยู่ - currently installed on vehicle
+  WAREHOUSE // พร้อมขาย - ready for sale, in storage
+  DISPOSED  // หมดสภาพ - end of life
+  
+  @@map("tire_status")
+}
+
+enum TireCondition {
+  EXCELLENT // Like new condition
+  GOOD      // Normal wear
+  FAIR      // Some wear but still usable
+  POOR      // Significant wear, needs attention
+  DAMAGED   // Needs repair or replacement
+  
+  @@map("tire_condition")
+}
+
+enum MaintenanceType {
+  PRESSURE_CHECK // เช็คลม - every 2 weeks
+  ROTATION      // สลับยาง - tire rotation
+  PATCH         // ปะยาง - tire patching/repair
+  REPLACEMENT   // เปลี่ยนยาง - tire replacement
+  FLIP          // กลับหน้ายาง - tire flipping
+  INSPECTION    // ตรวจสอบ - general inspection
+  
+  @@map("maintenance_type")
+}
+
+enum TransactionType {
+  PURCHASE    // ซื้อ - buying new tires
+  MAINTENANCE // ซ่อม - maintenance costs
+  SALE        // ขาย - selling used tires
+  DISPOSAL    // ทิ้ง - disposal costs
+  
+  @@map("transaction_type")
+}

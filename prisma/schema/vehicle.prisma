@@ -1,4 +1,4 @@
-// prisma\vehicle.prisma
+// prisma/schema/vehicle.prisma - Vehicle related models
 
 // Vehicles and their tire configurations
 model Vehicle {
@@ -14,12 +14,12 @@ model Vehicle {
   updatedAt DateTime @updatedAt
   
   // Relations
-  tirePositions      TirePosition[]
-  maintenanceRecords MaintenanceRecord[]
-  tireHistories      TireHistory[]
+  tirePositions       TirePosition[]
+  maintenanceRecords  MaintenanceRecord[]
+  maintenanceSchedules MaintenanceSchedule[]
+  tireHistories       TireHistory[]
   
   @@map("vehicles")
-  MaintenanceSchedule MaintenanceSchedule[]
 }
 
 // Tire position configuration for each vehicle

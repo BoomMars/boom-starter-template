@@ -1,12 +1,21 @@
 {
-  "name": "money-master",
+  "name": "tire-manager",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:generate": "prisma generate --schema=./prisma/schema",
+    "db:push": "prisma db push --schema=./prisma/schema",
+    "db:pull": "prisma db pull --schema=./prisma/schema",
+    "db:studio": "prisma studio --schema=./prisma/schema",
+    "db:migrate": "prisma migrate dev --schema=./prisma/schema",
+    "db:reset": "prisma migrate reset --schema=./prisma/schema"
+  },
+  "prisma": {
+    "schema": "./prisma/schema"
   },
   "dependencies": {
     "@prisma/client": "6.12.0",
