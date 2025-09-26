@@ -1,3 +1,5 @@
+// prisma\vehicle.prisma
+
 // Vehicles and their tire configurations
 model Vehicle {
   id           String      @id @default(cuid())

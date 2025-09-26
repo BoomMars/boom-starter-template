@@ -1,3 +1,5 @@
+// prisma\tire.prisma
+
 // Core tire entity - tracks individual tires by serial number
 model Tire {
   id           String @id @default(cuid())
