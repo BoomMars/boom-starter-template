@@ -3,6 +3,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -69,6 +70,7 @@ interface InventoryTire {
 }
 
 export default function InventoryPage() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [brandFilter, setBrandFilter] = useState<string>("ALL");
@@ -96,6 +98,11 @@ export default function InventoryPage() {
     disposed: mockTires.filter(t => t.status === 'DISPOSED').length,
     lowStock: 8, // Tires with stock below threshold
     totalValue: mockTires.reduce((sum, tire) => sum + tire.purchasePrice, 0),
+  };
+
+  // Navigation handler for tire details
+  const handleViewTireDetail = (serialNumber: string) => {
+    router.push(`/dashboard/inventory/${serialNumber}`);
   };
 
   return (
@@ -215,8 +222,6 @@ export default function InventoryPage() {
 
       {/* Main Content */}
       <Tabs defaultValue="all" className="space-y-6">
-
-
         <Card className="shadow-soft">
           <CardHeader>
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -273,9 +278,11 @@ export default function InventoryPage() {
           
           <CardContent>
             <TabsContent value="all" className="mt-0">
-              <TireTable tires={filteredTires} />
+              <TireTable 
+                tires={filteredTires} 
+                onViewDetail={handleViewTireDetail}
+              />
             </TabsContent>
-
           </CardContent>
         </Card>
       </Tabs>
@@ -321,7 +328,12 @@ function StatCard({ title, value, icon, variant = "primary" }: StatCardProps) {
   );
 }
 
-function TireTable({ tires }: { tires: InventoryTire[] }) {
+interface TireTableProps {
+  tires: InventoryTire[];
+  onViewDetail: (serialNumber: string) => void;
+}
+
+function TireTable({ tires, onViewDetail }: TireTableProps) {
   const getStatusColor = (status: TireStatus) => {
     const colors = {
       IN_USE: 'tire-status-in-use', 
@@ -344,7 +356,6 @@ function TireTable({ tires }: { tires: InventoryTire[] }) {
 
   const getStatusLabel = (status: TireStatus) => {
     const labels = {
-      NEW: 'ใหม่',
       IN_USE: 'ใช้อยู่',
       WAREHOUSE: 'คลัง',
       DISPOSED: 'หมดสภาพ',
@@ -440,8 +451,7 @@ function TireTable({ tires }: { tires: InventoryTire[] }) {
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>การจัดการ</DropdownMenuLabel>
-                    <DropdownMenuItem>
-                      <a href="/dashboard/inventory/BR001"></a>
+                    <DropdownMenuItem onClick={() => onViewDetail(tire.serialNumber)}>
                       <Eye className="mr-2 h-4 w-4" />
                       ดูรายละเอียด
                     </DropdownMenuItem>
