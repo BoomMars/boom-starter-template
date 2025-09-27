@@ -98,40 +98,6 @@ export default function InventoryPage() {
     totalValue: mockTires.reduce((sum, tire) => sum + tire.purchasePrice, 0),
   };
 
-  const getStatusColor = (status: TireStatus) => {
-    const colors = {
-
-      IN_USE: 'tire-status-in-use', 
-      WAREHOUSE: 'tire-status-warehouse',
-      DISPOSED: 'tire-status-disposed',
-    };
-    return colors[status];
-  };
-
-  const getConditionColor = (condition: TireCondition) => {
-    const colors = {
-      EXCELLENT: 'tire-status-good',
-      GOOD: 'tire-status-good',
-      FAIR: 'tire-status-warning',
-      POOR: 'tire-status-warning',
-      DAMAGED: 'tire-status-critical',
-    };
-    return colors[condition];
-  };
-
-
-
-  const getConditionLabel = (condition: TireCondition) => {
-    const labels = {
-      EXCELLENT: 'ดีเยี่ยม',
-      GOOD: 'ดี',
-      FAIR: 'พอใช้',
-      POOR: 'แย่',
-      DAMAGED: 'เสียหาย',
-    };
-    return labels[condition];
-  };
-
   return (
     <div className="flex flex-1 flex-col gap-6">
       {/* Header */}
