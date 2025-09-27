@@ -22,7 +22,8 @@ import {
   CartesianGrid, 
   ResponsiveContainer,
   Area,
-  AreaChart
+  AreaChart,
+  ComposedChart
 } from "recharts";
 import { 
   TrendingUp, 
@@ -239,22 +240,29 @@ export default function ReportsPage() {
             </CardHeader>
             <CardContent>
               <ChartContainer config={maintenanceConfig} className="h-[300px] w-full">
-                <LineChart data={maintenanceData}>
+                <ComposedChart data={maintenanceData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="month" />
                   <YAxis yAxisId="left" />
                   <YAxis yAxisId="right" orientation="right" />
                   <ChartTooltip content={<ChartTooltipContent />} />
                   <ChartLegend content={<ChartLegendContent />} />
-                  <Bar yAxisId="left" dataKey="incidents" fill="var(--color-incidents)" />
+                  <Bar 
+                    yAxisId="left" 
+                    dataKey="incidents" 
+                    fill="var(--color-incidents)"
+                    name="จำนวนครั้ง"
+                  />
                   <Line 
                     yAxisId="right" 
                     type="monotone" 
                     dataKey="cost" 
                     stroke="var(--color-cost)" 
                     strokeWidth={3}
+                    dot={{ fill: "var(--color-cost)", strokeWidth: 2, r: 4 }}
+                    name="ต้นทุน (บาท)"
                   />
-                </LineChart>
+                </ComposedChart>
               </ChartContainer>
             </CardContent>
           </Card>
