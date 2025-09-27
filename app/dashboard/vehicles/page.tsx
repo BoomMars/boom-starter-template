@@ -726,14 +726,7 @@ const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
       notes: 'ปะยาง L2 - รอยแทงเล็ก',
       tirePosition: 'L2'
     },
-    {
-      id: '3',
-      type: 'ROTATION',
-      date: '2024-08-15',
-      performedBy: 'ช่างสมพงษ์',
-      cost: 800,
-      notes: 'สลับยางหน้า-หลัง'
-    }
+
   ]
 };
 
@@ -1565,7 +1558,6 @@ function EnhancedMaintenanceDialog({
     { value: 'PATCH', label: 'ปะยาง' },
     { value: 'FLIP', label: 'กลับหน้ายาง' },
     { value: 'INSPECTION', label: 'ตรวจสอบทั่วไป' },
-    { value: 'ROTATION', label: 'สลับยาง' },
   ];
 
   const mechanics = [
@@ -2126,7 +2118,6 @@ function getConditionLabel(condition: string): string {
 function getMaintenanceTypeLabel(type: string): string {
   const labels = {
     PRESSURE_CHECK: 'เช็คลมยาง',
-    ROTATION: 'สลับยาง',
     PATCH: 'ปะยาง',
     REPLACEMENT: 'เปลี่ยนยาง',
     INSPECTION: 'ตรวจสอบ',
