@@ -517,14 +517,6 @@ export default function VehiclesPage() {
                     <History className="h-4 w-4 mr-2" />
                     ประวัติ
                   </Button>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setShowMaintenanceDialog(true)}
-                  >
-                    <Wrench className="h-4 w-4 mr-2" />
-                    บำรุงรักษา
-                  </Button>
                 </div>
               </div>
             </CardHeader>
@@ -987,21 +979,26 @@ function TireDetailsPanel({
         </div>
         
         <div className="flex gap-2 flex-wrap">
+
+          {/* Basic maintenance*/}
           <Button size="sm" variant="outline" onClick={onMaintenance} className="text-primary border-primary/30 hover:bg-primary/10">
             <Wrench className="w-4 h-4 mr-1" />
             บันทึกการซ่อม
           </Button>
+
+          {/* toggle edit mode for swapping, change, discard(to warehouse) tires. (bulk)*/}
+          {/* support swapping tires between positions
+          support swapping tires between vehicles
+          support discard tires to warehouse */}
           <Button size="sm" variant="outline" onClick={onReplace} className="text-success border-success/30 hover:bg-success/10">
             <RotateCcw className="w-4 h-4 mr-1" />
             เปลี่ยนยาง
           </Button>
+
+          {/* redirect to /dashboard/inventory/[tireId] to view tire details */}
           <Button size="sm" variant="outline" className="text-info border-info/30 hover:bg-info/10">
             <Clock className="w-4 h-4 mr-1" />
             ประวัติ
-          </Button>
-          <Button size="sm" variant="outline" className="text-warning border-warning/30 hover:bg-warning/10">
-            <Edit className="w-4 h-4 mr-1" />
-            แก้ไข
           </Button>
         </div>
       </CardContent>
@@ -1043,9 +1040,7 @@ function MaintenanceDialog({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="PRESSURE_CHECK">เช็คลมยาง</SelectItem>
-                <SelectItem value="ROTATION">สลับยาง</SelectItem>
                 <SelectItem value="PATCH">ปะยาง</SelectItem>
-                <SelectItem value="REPLACEMENT">เปลี่ยนยาง</SelectItem>
                 <SelectItem value="INSPECTION">ตรวจสอบทั่วไป</SelectItem>
               </SelectContent>
             </Select>
