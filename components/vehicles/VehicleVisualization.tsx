@@ -474,7 +474,7 @@ function Vehicle12WheelVisualization({
           </div>
 
           {/* Rear Axle 1 - Dual tires L3+L4, R3+R4 */}
-          <div className="absolute top-48 left-0 right-0 flex justify-between">
+          <div className="absolute top-60 left-0 right-0 flex justify-between">
             <div className="flex flex-col-2 gap-1 -ml-14">
               {getTiresByPosition(tirePositions, 'L3').map(tire => (
                 <TireComponent 
