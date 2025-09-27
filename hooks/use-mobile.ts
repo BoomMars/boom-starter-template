@@ -1,8 +1,9 @@
-// hooks\use-mobile.ts
+// hooks/use-mobile.ts
 
 import * as React from "react"
 
-const MOBILE_BREAKPOINT = 768
+// Changed to lg breakpoint (1024px) instead of md (768px)
+const MOBILE_BREAKPOINT = 1024
 
 export function useIsMobile() {
   const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined)

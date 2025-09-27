@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,10 +39,14 @@ import {
   Package,
   History,
   FileText,
-  AlertCircle
+  AlertCircle,
+  ArrowLeft,
+  ChevronRight,
+  Home
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TireStatusLegend, VehicleVisualization } from "@/components/vehicles/VehicleVisualization";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 // Types
 interface Vehicle {
@@ -85,6 +89,9 @@ interface MaintenanceRecord {
   notes?: string;
   tirePosition?: string;
 }
+
+// Mobile stepper steps
+type MobileStep = 'vehicles' | 'visualization' | 'tire-detail';
 
 // Updated Sample Data with more vehicle types including trailers
 const vehicles: Vehicle[] = [
@@ -320,6 +327,7 @@ const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
 };
 
 export default function VehiclesPage() {
+  const isMobile = useIsMobile();
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle>(vehicles[0]);
   const [selectedTirePosition, setSelectedTirePosition] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -327,6 +335,9 @@ export default function VehiclesPage() {
   const [showMaintenanceDialog, setShowMaintenanceDialog] = useState(false);
   const [showTireReplaceDialog, setShowTireReplaceDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
+  
+  // Mobile stepper state
+  const [mobileStep, setMobileStep] = useState<MobileStep>('vehicles');
 
   // Filter vehicles based on search and type
   const filteredVehicles = vehicles.filter(vehicle => {
@@ -341,181 +352,404 @@ export default function VehiclesPage() {
   const selectedTireData = selectedTirePosition ? 
     tirePositions[selectedVehicle.id]?.find(t => t.pos === selectedTirePosition) || null : null;
 
-  return (
-    <div className="flex flex-1 flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">จัดการยางรถ</h1>
-          <p className="text-muted-foreground">
-            ติดตาม สถานะ และบำรุงรักษายางของรถบรรทุก รถพ่วง และรถกระบะ
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Plus className="h-4 w-4 mr-2" />
-            เพิ่มรถใหม่
-          </Button>
-          <Button size="sm">
-            <FileText className="h-4 w-4 mr-2" />
-            รายงาน
-          </Button>
-        </div>
+  // Mobile step handlers
+  const handleVehicleSelect = (vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
+    setSelectedTirePosition(null);
+    if (isMobile) {
+      setMobileStep('visualization');
+    }
+  };
+
+  const handleTireSelect = (position: string) => {
+    setSelectedTirePosition(position);
+    if (isMobile) {
+      setMobileStep('tire-detail');
+    }
+  };
+
+  const handleBackToVehicles = () => {
+    setMobileStep('vehicles');
+    setSelectedTirePosition(null);
+  };
+
+  const handleBackToVisualization = () => {
+    setMobileStep('visualization');
+    setSelectedTirePosition(null);
+  };
+
+  // Mobile Breadcrumb Component
+  const MobileBreadcrumb = () => {
+    if (!isMobile) return null;
+
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4 overflow-x-auto">
+        <button 
+          onClick={handleBackToVehicles}
+          className={cn(
+            "flex items-center gap-1 whitespace-nowrap",
+            mobileStep === 'vehicles' ? 'text-primary font-medium' : 'hover:text-foreground'
+          )}
+        >
+          <Home className="w-4 h-4" />
+          รายการรถ
+        </button>
+        
+        {mobileStep !== 'vehicles' && (
+          <>
+            <ChevronRight className="w-4 h-4" />
+            <button 
+              onClick={handleBackToVisualization}
+              className={cn(
+                "flex items-center gap-1 whitespace-nowrap",
+                mobileStep === 'visualization' ? 'text-primary font-medium' : 'hover:text-foreground'
+              )}
+            >
+              <Eye className="w-4 h-4" />
+              {selectedVehicle.name}
+            </button>
+          </>
+        )}
+
+        {mobileStep === 'tire-detail' && selectedTirePosition && (
+          <>
+            <ChevronRight className="w-4 h-4" />
+            <span className="text-primary font-medium whitespace-nowrap">
+              ตำแหน่ง {selectedTirePosition}
+            </span>
+          </>
+        )}
       </div>
+    );
+  };
 
+  // Desktop Layout
+  if (!isMobile) {
+    return (
+      <div className="flex flex-1 flex-col gap-6">
+        {/* Header */}
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">จัดการยางรถ</h1>
+            <p className="text-muted-foreground">
+              ติดตาม สถานะ และบำรุงรักษายางของรถบรรทุก รถพ่วง และรถกระบะ
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm">
+              <Plus className="h-4 w-4 mr-2" />
+              เพิ่มรถใหม่
+            </Button>
+            <Button size="sm">
+              <FileText className="h-4 w-4 mr-2" />
+              รายงาน
+            </Button>
+          </div>
+        </div>
 
-      <div className="grid gap-6 lg:grid-cols-7">
-        {/* Vehicle List */}
-        <Card className="lg:col-span-3 shadow-soft">
-          <CardHeader>
-            <CardTitle>รายการรถ</CardTitle>
-            <CardDescription>
-              เลือกรถเพื่อดูสถานะยางและข้อมูลการบำรุงรักษา
-            </CardDescription>
-            
-            {/* Search and Filter */}
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="ค้นหารถ..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8"
-                />
+        <div className="grid gap-6 lg:grid-cols-7">
+          {/* Vehicle List */}
+          <Card className="lg:col-span-3 shadow-soft">
+            <CardHeader>
+              <CardTitle>รายการรถ</CardTitle>
+              <CardDescription>
+                เลือกรถเพื่อดูสถานะยางและข้อมูลการบำรุงรักษา
+              </CardDescription>
+              
+              {/* Search and Filter */}
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="ค้นหารถ..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-8"
+                  />
+                </div>
+                
+                <Select value={filterType} onValueChange={setFilterType}>
+                  <SelectTrigger className="w-36">
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">ทั้งหมด</SelectItem>
+                    <SelectItem value="TRUCK">รถบรรทุก</SelectItem>
+                    <SelectItem value="TRAILER">รถพ่วง</SelectItem>
+                    <SelectItem value="PICKUP">กระบะ</SelectItem>
+                    <SelectItem value="4">4 ล้อ</SelectItem>
+                    <SelectItem value="6">6 ล้อ</SelectItem>
+                    <SelectItem value="10">10 ล้อ</SelectItem>
+                    <SelectItem value="12">12 ล้อ</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-36">
-                  <Filter className="h-4 w-4 mr-2" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">ทั้งหมด</SelectItem>
-                  <SelectItem value="TRUCK">รถบรรทุก</SelectItem>
-                  <SelectItem value="TRAILER">รถพ่วง</SelectItem>
-                  <SelectItem value="PICKUP">กระบะ</SelectItem>
-                  <SelectItem value="4">4 ล้อ</SelectItem>
-                  <SelectItem value="6">6 ล้อ</SelectItem>
-                  <SelectItem value="10">10 ล้อ</SelectItem>
-                  <SelectItem value="12">12 ล้อ</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {filteredVehicles.map((vehicle) => (
-              <div
-                key={vehicle.id}
-                onClick={() => {
-                  setSelectedVehicle(vehicle);
-                  setSelectedTirePosition(null);
-                }}
-                className={cn(
-                  "p-4 rounded-lg border cursor-pointer transition-all hover:shadow-soft",
-                  selectedVehicle.id === vehicle.id 
-                    ? "bg-primary/5 border-primary shadow-soft" 
-                    : "hover:bg-muted/30"
-                )}
-              >
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold text-sm">{vehicle.name}</h3>
-                      <Badge variant="secondary" className="text-xs">
-                        {getVehicleTypeLabel(vehicle.type)} {vehicle.wheelCount} ล้อ
-                      </Badge>
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {vehicle.licensePlate} • {vehicle.brand} {vehicle.model}
-                    </p>
-                    <div className="flex items-center gap-4 text-xs">
-                      {vehicle.type !== 'TRAILER' && (
-                        <span className="text-muted-foreground">
-                          {vehicle.mileage.toLocaleString()} km
-                        </span>
-                      )}
-                      <span className="text-muted-foreground">
-                        ตรวจล่าสุด: {new Date(vehicle.lastMaintenance).toLocaleDateString('th-TH')}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-1">
-                    {vehicle.tiresNeedingAttention > 0 ? (
-                      <Badge variant="destructive" className="text-xs">
-                        {vehicle.tiresNeedingAttention} ต้องดูแล
-                      </Badge>
-                    ) : (
-                      <Badge className="tire-status-good text-xs">
-                        ปกติ
-                      </Badge>
-                    )}
-                    <span className="text-xs text-muted-foreground">
-                      {vehicle.totalTires} ยาง
-                    </span>
-                  </div>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {filteredVehicles.map((vehicle) => (
+                <VehicleCard 
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  isSelected={selectedVehicle.id === vehicle.id}
+                  onClick={() => handleVehicleSelect(vehicle)}
+                />
+              ))}
+            </CardContent>
+          </Card>
+
+          {/* Vehicle Visualization */}
+          <Card className="lg:col-span-4 shadow-soft">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>ตำแหน่งยาง - {selectedVehicle.name}</CardTitle>
+                  <CardDescription>
+                    คลิกที่ตำแหน่งยางเพื่อดูรายละเอียดและดำเนินการ
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowHistoryDialog(true)}
+                  >
+                    <History className="h-4 w-4 mr-2" />
+                    ประวัติ
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowMaintenanceDialog(true)}
+                  >
+                    <Wrench className="h-4 w-4 mr-2" />
+                    บำรุงรักษา
+                  </Button>
                 </div>
               </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Vehicle Visualization */}
-        <Card className="lg:col-span-4 shadow-soft">
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>ตำแหน่งยาง - {selectedVehicle.name}</CardTitle>
-                <CardDescription>
-                  คลิกที่ตำแหน่งยางเพื่อดูรายละเอียดและดำเนินการ
-                </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <VehicleVisualization 
+                vehicle={selectedVehicle}
+                tirePositions={tirePositions[selectedVehicle.id] || []}
+                selectedPosition={selectedTirePosition}
+                onPositionSelect={handleTireSelect}
+              />
+              
+              <div className="mt-6">
+                <TireStatusLegend />
               </div>
-              <div className="flex items-center gap-2">
+
+              {selectedTireData && (
+                <TireDetailsPanel 
+                  tire={selectedTireData}
+                  onReplace={() => setShowTireReplaceDialog(true)}
+                  onMaintenance={() => setShowMaintenanceDialog(true)}
+                />
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Dialogs */}
+        <MaintenanceDialog 
+          open={showMaintenanceDialog}
+          onOpenChange={setShowMaintenanceDialog}
+          vehicle={selectedVehicle}
+          tirePosition={selectedTirePosition}
+        />
+
+        <TireReplaceDialog 
+          open={showTireReplaceDialog}
+          onOpenChange={setShowTireReplaceDialog}
+          vehicle={selectedVehicle}
+          tirePosition={selectedTirePosition}
+          currentTire={selectedTireData}
+        />
+
+        <HistoryDialog 
+          open={showHistoryDialog}
+          onOpenChange={setShowHistoryDialog}
+          vehicle={selectedVehicle}
+          history={maintenanceHistory[selectedVehicle.id] || []}
+        />
+      </div>
+    );
+  }
+
+  // Mobile Layout with Stepper
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+      {/* Mobile Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">จัดการยางรถ</h1>
+          <p className="text-sm text-muted-foreground">
+            ติดตามสถานะและบำรุงรักษายาง
+          </p>
+        </div>
+        <Button size="sm" variant="outline">
+          <Plus className="h-4 w-4 mr-2" />
+          เพิ่ม
+        </Button>
+      </div>
+
+      {/* Mobile Breadcrumb */}
+      <MobileBreadcrumb />
+
+      {/* Mobile Step Content */}
+      <Card className="shadow-soft">
+        {/* Step 1: Vehicle List */}
+        {mobileStep === 'vehicles' && (
+          <>
+            <CardHeader>
+              <CardTitle className="text-lg">เลือกรถ</CardTitle>
+              <CardDescription>
+                เลือกรถที่ต้องการจัดการยาง
+              </CardDescription>
+              
+              {/* Mobile Search and Filter */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="ค้นหารถ..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-8"
+                  />
+                </div>
+                
+                <Select value={filterType} onValueChange={setFilterType}>
+                  <SelectTrigger>
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="กรองตามประเภท" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">ทั้งหมด</SelectItem>
+                    <SelectItem value="TRUCK">รถบรรทุก</SelectItem>
+                    <SelectItem value="TRAILER">รถพ่วง</SelectItem>
+                    <SelectItem value="PICKUP">กระบะ</SelectItem>
+                    <SelectItem value="4">4 ล้อ</SelectItem>
+                    <SelectItem value="6">6 ล้อ</SelectItem>
+                    <SelectItem value="10">10 ล้อ</SelectItem>
+                    <SelectItem value="12">12 ล้อ</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {filteredVehicles.map((vehicle) => (
+                <VehicleCard 
+                  key={vehicle.id}
+                  vehicle={vehicle}
+                  isSelected={selectedVehicle.id === vehicle.id}
+                  onClick={() => handleVehicleSelect(vehicle)}
+                  mobile
+                />
+              ))}
+            </CardContent>
+          </>
+        )}
+
+        {/* Step 2: Vehicle Visualization */}
+        {mobileStep === 'visualization' && (
+          <>
+            <CardHeader>
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleBackToVehicles}
+                      className="p-1 h-auto"
+                    >
+                      <ArrowLeft className="w-4 h-4" />
+                    </Button>
+                    <CardTitle className="text-lg">{selectedVehicle.name}</CardTitle>
+                  </div>
+                  <CardDescription>
+                    คลิกที่ตำแหน่งยางเพื่อดูรายละเอียด
+                  </CardDescription>
+                </div>
                 <Button 
                   variant="outline" 
                   size="sm"
                   onClick={() => setShowHistoryDialog(true)}
                 >
-                  <History className="h-4 w-4 mr-2" />
-                  ประวัติ
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm"
-                  onClick={() => setShowMaintenanceDialog(true)}
-                >
-                  <Wrench className="h-4 w-4 mr-2" />
-                  บำรุงรักษา
+                  <History className="h-4 w-4" />
                 </Button>
               </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {/* Use the new VehicleVisualization component */}
-            <VehicleVisualization 
-              vehicle={selectedVehicle}
-              tirePositions={tirePositions[selectedVehicle.id] || []}
-              selectedPosition={selectedTirePosition}
-              onPositionSelect={setSelectedTirePosition}
-            />
-            
-            {/* Status Legend */}
-            <div className="mt-6">
-              <TireStatusLegend />
-            </div>
+            </CardHeader>
+            <CardContent>
+              <VehicleVisualization 
+                vehicle={selectedVehicle}
+                tirePositions={tirePositions[selectedVehicle.id] || []}
+                selectedPosition={selectedTirePosition}
+                onPositionSelect={handleTireSelect}
+              />
+              
+              <div className="mt-4">
+                <TireStatusLegend />
+              </div>
 
-            {/* Tire Details Panel */}
-            {selectedTireData && (
-              <TireDetailsPanel 
+              {/* Mobile Quick Actions */}
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowMaintenanceDialog(true)}
+                  className="flex flex-col gap-1 h-auto py-3"
+                >
+                  <Wrench className="h-5 w-5" />
+                  <span className="text-xs">บำรุงรักษา</span>
+                </Button>
+                <Button 
+                  variant="outline"
+                  onClick={() => setShowHistoryDialog(true)}
+                  className="flex flex-col gap-1 h-auto py-3"
+                >
+                  <History className="h-5 w-5" />
+                  <span className="text-xs">ประวัติ</span>
+                </Button>
+              </div>
+            </CardContent>
+          </>
+        )}
+
+        {/* Step 3: Tire Detail */}
+        {mobileStep === 'tire-detail' && selectedTireData && (
+          <>
+            <CardHeader>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleBackToVisualization}
+                  className="p-1 h-auto"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                </Button>
+                <div>
+                  <CardTitle className="text-lg">ตำแหน่ง {selectedTireData.pos}</CardTitle>
+                  <CardDescription>
+                    {selectedVehicle.name} - รายละเอียดยาง
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <MobileTireDetails 
                 tire={selectedTireData}
                 onReplace={() => setShowTireReplaceDialog(true)}
                 onMaintenance={() => setShowMaintenanceDialog(true)}
               />
-            )}
-          </CardContent>
-        </Card>
-      </div>
+            </CardContent>
+          </>
+        )}
+      </Card>
 
-      {/* Maintenance Dialog */}
+      {/* Mobile Dialogs */}
       <MaintenanceDialog 
         open={showMaintenanceDialog}
         onOpenChange={setShowMaintenanceDialog}
@@ -523,7 +757,6 @@ export default function VehiclesPage() {
         tirePosition={selectedTirePosition}
       />
 
-      {/* Tire Replace Dialog */}
       <TireReplaceDialog 
         open={showTireReplaceDialog}
         onOpenChange={setShowTireReplaceDialog}
@@ -532,7 +765,6 @@ export default function VehiclesPage() {
         currentTire={selectedTireData}
       />
 
-      {/* History Dialog */}
       <HistoryDialog 
         open={showHistoryDialog}
         onOpenChange={setShowHistoryDialog}
@@ -543,7 +775,177 @@ export default function VehiclesPage() {
   );
 }
 
-// Tire Details Panel
+// Vehicle Card Component
+function VehicleCard({ 
+  vehicle, 
+  isSelected, 
+  onClick,
+  mobile = false 
+}: { 
+  vehicle: Vehicle; 
+  isSelected: boolean; 
+  onClick: () => void;
+  mobile?: boolean;
+}) {
+  return (
+    <div
+      onClick={onClick}
+      className={cn(
+        "p-4 rounded-lg border cursor-pointer transition-all hover:shadow-soft",
+        isSelected 
+          ? "bg-primary/5 border-primary shadow-soft" 
+          : "hover:bg-muted/30"
+      )}
+    >
+      <div className="flex items-start justify-between">
+        <div className="space-y-1 flex-1">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className={cn("font-semibold", mobile ? "text-base" : "text-sm")}>
+              {vehicle.name}
+            </h3>
+            <Badge variant="secondary" className="text-xs">
+              {getVehicleTypeLabel(vehicle.type)} {vehicle.wheelCount} ล้อ
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {vehicle.licensePlate} • {vehicle.brand} {vehicle.model}
+          </p>
+          <div className="flex items-center gap-4 text-xs">
+            {vehicle.type !== 'TRAILER' && (
+              <span className="text-muted-foreground">
+                {vehicle.mileage.toLocaleString()} km
+              </span>
+            )}
+            <span className="text-muted-foreground">
+              ตรวจล่าสุด: {new Date(vehicle.lastMaintenance).toLocaleDateString('th-TH')}
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1 ml-2">
+          {vehicle.tiresNeedingAttention > 0 ? (
+            <Badge variant="destructive" className="text-xs">
+              {vehicle.tiresNeedingAttention} ต้องดูแล
+            </Badge>
+          ) : (
+            <Badge className="tire-status-good text-xs">
+              ปกติ
+            </Badge>
+          )}
+          <span className="text-xs text-muted-foreground">
+            {vehicle.totalTires} ยาง
+          </span>
+        </div>
+      </div>
+      
+      {mobile && (
+        <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+          <span>แตะเพื่อดูรายละเอียด</span>
+          <ChevronRight className="w-4 h-4" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+// Mobile Tire Details Component
+function MobileTireDetails({ 
+  tire, 
+  onReplace, 
+  onMaintenance 
+}: { 
+  tire: TirePosition; 
+  onReplace: () => void; 
+  onMaintenance: () => void; 
+}) {
+  return (
+    <div className="space-y-4">
+      {/* Status Badge */}
+      <div className="flex items-center justify-center">
+        <Badge className={cn("text-sm px-4 py-2", getStatusClasses(tire.status))}>
+          {getStatusText(tire.status)}
+        </Badge>
+      </div>
+
+      {/* Tire Information Grid */}
+      <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="space-y-3">
+          <div>
+            <span className="text-muted-foreground text-xs">Serial Number</span>
+            <div className="font-medium">{tire.serial}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ยี่ห้อ</span>
+            <div className="font-medium">{tire.brand}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ขนาด</span>
+            <div className="font-medium">{tire.size}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ประเภท</span>
+            <div className="font-medium">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          <div>
+            <span className="text-muted-foreground text-xs">อายุการใช้งาน</span>
+            <div className="font-medium">{tire.age}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ระยะทาง</span>
+            <div className="font-medium">{tire.mileage?.toLocaleString()} km</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">วันที่ติดตั้ง</span>
+            <div className="font-medium">
+              {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}
+            </div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ตรวจล่าสุด</span>
+            <div className="font-medium">
+              {tire.lastCheck ? new Date(tire.lastCheck).toLocaleDateString('th-TH') : 'N/A'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Additional Info */}
+      <div className="p-3 bg-muted/30 rounded-lg text-sm">
+        <div className="flex justify-between">
+          <span className="text-muted-foreground">เพลาที่:</span>
+          <span className="font-medium">{tire.axleNumber} {tire.isInnerTire ? '(ใน)' : '(นอก)'}</span>
+        </div>
+        <div className="flex justify-between mt-1">
+          <span className="text-muted-foreground">สภาพ:</span>
+          <span className="font-medium">{tire.condition}</span>
+        </div>
+      </div>
+      
+      {/* Action Buttons */}
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button 
+          variant="outline" 
+          onClick={onMaintenance}
+          className="flex flex-col gap-1 h-auto py-3"
+        >
+          <Wrench className="w-5 h-5" />
+          <span className="text-xs">บันทึกการซ่อม</span>
+        </Button>
+        <Button 
+          variant="outline" 
+          onClick={onReplace}
+          className="flex flex-col gap-1 h-auto py-3"
+        >
+          <RotateCcw className="w-5 h-5" />
+          <span className="text-xs">เปลี่ยนยาง</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Tire Details Panel (Desktop)
 function TireDetailsPanel({ 
   tire, 
   onReplace, 
