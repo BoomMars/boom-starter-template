@@ -44,7 +44,7 @@ import {
 import { cn } from "@/lib/utils";
 
 // Types based on your schema
-type TireStatus = 'NEW' | 'IN_USE' | 'WAREHOUSE' | 'DISPOSED';
+type TireStatus = 'IN_USE' | 'WAREHOUSE' | 'DISPOSED';
 type TireCondition = 'EXCELLENT' | 'GOOD' | 'FAIR' | 'POOR' | 'DAMAGED';
 
 interface InventoryTire {
@@ -91,7 +91,6 @@ export default function InventoryPage() {
   // Statistics
   const stats = {
     total: mockTires.length,
-    new: mockTires.filter(t => t.status === 'NEW').length,
     inUse: mockTires.filter(t => t.status === 'IN_USE').length,
     warehouse: mockTires.filter(t => t.status === 'WAREHOUSE').length,
     disposed: mockTires.filter(t => t.status === 'DISPOSED').length,
@@ -101,7 +100,7 @@ export default function InventoryPage() {
 
   const getStatusColor = (status: TireStatus) => {
     const colors = {
-      NEW: 'tire-status-new',
+
       IN_USE: 'tire-status-in-use', 
       WAREHOUSE: 'tire-status-warehouse',
       DISPOSED: 'tire-status-disposed',
@@ -120,15 +119,7 @@ export default function InventoryPage() {
     return colors[condition];
   };
 
-  const getStatusLabel = (status: TireStatus) => {
-    const labels = {
-      NEW: 'ใหม่',
-      IN_USE: 'ใช้อยู่',
-      WAREHOUSE: 'คลัง',
-      DISPOSED: 'หมดสภาพ',
-    };
-    return labels[status];
-  };
+
 
   const getConditionLabel = (condition: TireCondition) => {
     const labels = {
@@ -367,7 +358,6 @@ function StatCard({ title, value, icon, variant = "primary" }: StatCardProps) {
 function TireTable({ tires }: { tires: InventoryTire[] }) {
   const getStatusColor = (status: TireStatus) => {
     const colors = {
-      NEW: 'tire-status-new',
       IN_USE: 'tire-status-in-use', 
       WAREHOUSE: 'tire-status-warehouse',
       DISPOSED: 'tire-status-disposed',
@@ -563,7 +553,7 @@ const mockTires: InventoryTire[] = [
     brand: 'Bridgestone',
     size: '295/80',
     tireType: 'ยางเทรลเลอร์',
-    status: 'NEW',
+    status: 'WAREHOUSE',
     condition: 'EXCELLENT',
     purchaseDate: '2024-09-15',
     purchasePrice: 9800,
