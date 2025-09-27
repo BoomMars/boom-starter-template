@@ -441,6 +441,7 @@ function TireTable({ tires }: { tires: InventoryTire[] }) {
                   <DropdownMenuContent align="end">
                     <DropdownMenuLabel>การจัดการ</DropdownMenuLabel>
                     <DropdownMenuItem>
+                      <a href="/dashboard/inventory/BR001"></a>
                       <Eye className="mr-2 h-4 w-4" />
                       ดูรายละเอียด
                     </DropdownMenuItem>

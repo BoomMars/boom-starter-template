@@ -13,7 +13,8 @@ import {
   RotateCcw,
   Clock,
   DollarSign,
-  ArrowRightLeft
+  ArrowRightLeft,
+  AlertCircle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -280,13 +281,16 @@ export function TireDetailsPanel({
             </Button>
           )}
 
-          <Button 
-            size="sm" 
-            variant="outline" 
+          <Button
+            size="sm"
+            variant="outline"
             className="text-muted-foreground border-muted-foreground/30 hover:bg-muted/10"
+            asChild
           >
-            <Clock className="w-4 h-4 mr-2" />
-            ประวัติยาง
+            <a href="/dashboard/inventory/BR001">
+              <AlertCircle className="w-4 h-4 mr-2" />
+              ข้อมูลยาง
+            </a>
           </Button>
         </div>
       </CardContent>
