@@ -1,9 +1,10 @@
-// app/dashboard/inventory/tire/[tireSerial]/page.tsx
+// app/dashboard/inventory/[tireSerial]/page.tsx
 
 "use client";
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,7 +37,9 @@ import {
   Tag,
   TrendingUp,
   TrendingDown,
-  Activity
+  Activity,
+  Upload,
+  Maximize2
 } from "lucide-react";
 import { 
   Dialog,
@@ -171,6 +174,7 @@ export default function TireDetailPage() {
   const [isEditing, setIsEditing] = useState(false);
   const [editedData, setEditedData] = useState<Partial<TireDetailData>>({});
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   
   // Mock tire data - in real app, fetch from API based on tireSerial
   const tireData: TireDetailData = {
@@ -272,10 +276,11 @@ export default function TireDetailPage() {
       }
     ],
     
+    // Updated images with real paths from your public folder
     images: [
-      '/api/placeholder/tire-front.jpg',
-      '/api/placeholder/tire-side.jpg',
-      '/api/placeholder/tire-tread.jpg'
+      '/tire-pic-1.jpg',
+      '/tire-pic-2.png', 
+      '/tire-pic-3.jpg'
     ],
     
     documents: [
@@ -1060,7 +1065,7 @@ export default function TireDetailPage() {
             <CardContent>
               {/* Upload Area */}
               <div className="border-2 border-dashed border-border rounded-lg p-6 mb-6 text-center">
-                <FileText className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+                <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
                 <h3 className="text-lg font-semibold mb-2">อัพโหลดเอกสาร</h3>
                 <p className="text-muted-foreground mb-4">
                   ลากไฟล์มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์
@@ -1098,21 +1103,95 @@ export default function TireDetailPage() {
                 ))}
               </div>
 
-              {/* Tire Images */}
+              {/* Enhanced Tire Images with Real Pictures */}
               <div className="mt-6">
-                <h3 className="font-semibold mb-4">รูปภาพยาง</h3>
-                <div className="grid grid-cols-3 gap-4">
-                  {tireData.images.map((image, index) => (
-                    <div key={index} className="aspect-square bg-muted rounded-lg flex items-center justify-center">
-                      <span className="text-muted-foreground text-sm">รูปภาพ {index + 1}</span>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold">รูปภาพยาง</h3>
+                  <Badge variant="outline" className="text-xs">
+                    {tireData.images.length} รูป
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {tireData.images.map((imagePath, index) => (
+                    <div 
+                      key={index} 
+                      className="relative group aspect-square bg-muted rounded-lg overflow-hidden border-2 border-border hover:border-primary/50 transition-all cursor-pointer"
+                      onClick={() => setSelectedImage(imagePath)}
+                    >
+                      <Image
+                        src={imagePath}
+                        alt={`ยาง ${tireData.serialNumber} รูปที่ ${index + 1}`}
+                        fill
+                        className="object-cover transition-transform group-hover:scale-105"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      />
+                      
+                      {/* Overlay with image info */}
+                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200">
+                        <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <p className="text-white text-sm font-medium">รูปภาพ {index + 1}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <Eye className="w-3 h-3 text-white" />
+                            <span className="text-white text-xs">คลิกเพื่อดูขนาดใหญ่</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Expand icon */}
+                      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <div className="bg-black/50 rounded-full p-1.5">
+                          <Maximize2 className="w-4 h-4 text-white" />
+                        </div>
+                      </div>
                     </div>
                   ))}
+                </div>
+
+                {/* Add new image button */}
+                <div className="mt-4 text-center">
+                  <Button variant="outline" size="sm">
+                    <Upload className="w-4 h-4 mr-2" />
+                    เพิ่มรูปภาพ
+                  </Button>
                 </div>
               </div>
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+
+      {/* Image Modal for viewing full size */}
+      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] p-2">
+          <DialogHeader className="px-4 pt-4">
+            <DialogTitle>รูปภาพยาง {tireData.serialNumber}</DialogTitle>
+            <DialogDescription>
+              รูปภาพที่ {selectedImage ? tireData.images.indexOf(selectedImage) + 1 : 0} จากทั้งหมด {tireData.images.length} รูป
+            </DialogDescription>
+          </DialogHeader>
+          <div className="relative aspect-square max-h-[70vh] bg-muted rounded-lg overflow-hidden">
+            {selectedImage && (
+              <Image
+                src={selectedImage}
+                alt={`ยาง ${tireData.serialNumber} ขนาดใหญ่`}
+                fill
+                className="object-contain"
+                sizes="90vw"
+                priority
+              />
+            )}
+          </div>
+          <DialogFooter className="px-4 pb-4">
+            <Button variant="outline" onClick={() => setSelectedImage(null)}>
+              ปิด
+            </Button>
+            <Button>
+              <Download className="w-4 h-4 mr-2" />
+              ดาวน์โหลด
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
