@@ -36,7 +36,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 const pageTitles: Record<string, string> = {
   '/dashboard': 'แดชบอร์ด',
   '/dashboard/vehicles': 'จัดการยางรถ',
-  '/dashboard/inventory': 'คลังยาง',
+  '/dashboard/inventory': '่รายการยาง',
   '/dashboard/maintenance': 'การบำรุงรักษา',
   '/dashboard/reports': 'รายงาน',
   '/dashboard/settings': 'ตั้งค่า',

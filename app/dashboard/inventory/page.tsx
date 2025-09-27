@@ -103,7 +103,7 @@ export default function InventoryPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">คลังยาง</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">รายการยาง</h1>
           <p className="text-muted-foreground">
             จัดการยางทั้งหมด {stats.total} เส้น
           </p>

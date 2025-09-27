@@ -81,7 +81,7 @@ const navigationData = {
       roles: ['manager', 'mechanic'] as const,
     },
     {
-      title: "คลังยาง",
+      title: "รายการยาง",
       url: "/dashboard/inventory",
       icon: Package,
       badge: "24",
