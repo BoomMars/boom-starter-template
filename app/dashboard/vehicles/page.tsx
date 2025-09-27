@@ -922,7 +922,7 @@ function MobileTireDetails({
           className="flex flex-col gap-1 h-auto py-3"
         >
           <Wrench className="w-5 h-5" />
-          <span className="text-xs">บันทึกการซ่อม</span>
+          <span className="text-xs">บันทึกการดูแล</span>
         </Button>
         <Button 
           variant="outline" 
@@ -983,16 +983,21 @@ function TireDetailsPanel({
           {/* Basic maintenance*/}
           <Button size="sm" variant="outline" onClick={onMaintenance} className="text-primary border-primary/30 hover:bg-primary/10">
             <Wrench className="w-4 h-4 mr-1" />
-            บันทึกการซ่อม
+            บันทึกการดูแล
           </Button>
 
-          {/* toggle edit mode for swapping, change, discard(to warehouse) tires. (bulk)*/}
-          {/* support swapping tires between positions
-          support swapping tires between vehicles
-          support discard tires to warehouse */}
+          {/* toggle edit mode for swapping tire within vehicle
+          can swap multiple tires before saving
+          */}
           <Button size="sm" variant="outline" onClick={onReplace} className="text-success border-success/30 hover:bg-success/10">
             <RotateCcw className="w-4 h-4 mr-1" />
             เปลี่ยนยาง
+          </Button>
+
+          {/* swap vehicle tire with warehouse tire */}
+          <Button size="sm" variant="outline" className="text-success border-success/30 hover:bg-success/10">
+            <RotateCcw className="w-4 h-4 mr-1" />
+            สลับยาง
           </Button>
 
           {/* redirect to /dashboard/inventory/[tireId] to view tire details */}
