@@ -189,15 +189,7 @@ export default function VehiclesPage() {
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => setShowTireRotationDialog(true)}
-                    className="text-info border-info/30 hover:bg-info/10"
-                  >
-                    <RotateCcw className="h-4 w-4 mr-2" />
-                    สลับยาง
-                  </Button>
+
                   <Button 
                     variant="outline" 
                     size="sm"
