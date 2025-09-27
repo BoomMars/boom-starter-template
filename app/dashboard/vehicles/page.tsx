@@ -20,7 +20,8 @@ import {
   Plus,
   History,
   FileText,
-  ArrowLeft
+  ArrowLeft,
+  RotateCcw
 } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -33,6 +34,7 @@ import {
   TireReplaceDialog, 
   HistoryDialog 
 } from "@/components/vehicles/MaintenanceDialogs";
+import { TireRotationDialog } from "@/components/vehicles/TireRotationDialog";
 import { TireStatusLegend, VehicleVisualization } from "@/components/vehicles/VehicleVisualization";
 
 // Import mock data and types
@@ -56,6 +58,7 @@ export default function VehiclesPage() {
   const [filterType, setFilterType] = useState<string>("all");
   const [showMaintenanceDialog, setShowMaintenanceDialog] = useState(false);
   const [showTireReplaceDialog, setShowTireReplaceDialog] = useState(false);
+  const [showTireRotationDialog, setShowTireRotationDialog] = useState(false);
   const [showHistoryDialog, setShowHistoryDialog] = useState(false);
   
   // Mobile stepper state
@@ -189,6 +192,15 @@ export default function VehiclesPage() {
                   <Button 
                     variant="outline" 
                     size="sm"
+                    onClick={() => setShowTireRotationDialog(true)}
+                    className="text-info border-info/30 hover:bg-info/10"
+                  >
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    สลับยาง
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
                     onClick={() => setShowHistoryDialog(true)}
                   >
                     <History className="h-4 w-4 mr-2" />
@@ -235,6 +247,13 @@ export default function VehiclesPage() {
           vehicle={selectedVehicle}
           currentTire={selectedTireData}
           warehouseTires={warehouseTires}
+        />
+
+        <TireRotationDialog 
+          open={showTireRotationDialog}
+          onOpenChange={setShowTireRotationDialog}
+          vehicle={selectedVehicle}
+          tirePositions={tirePositions[selectedVehicle.id] || []}
         />
 
         <HistoryDialog 
@@ -383,11 +402,11 @@ export default function VehiclesPage() {
                 </Button>
                 <Button 
                   variant="outline"
-                  onClick={() => setShowHistoryDialog(true)}
-                  className="flex flex-col gap-1 h-auto py-3"
+                  onClick={() => setShowTireRotationDialog(true)}
+                  className="flex flex-col gap-1 h-auto py-3 text-info border-info/30 hover:bg-info/10"
                 >
-                  <History className="h-5 w-5" />
-                  <span className="text-xs">ประวัติ</span>
+                  <RotateCcw className="h-5 w-5" />
+                  <span className="text-xs">สลับยาง</span>
                 </Button>
               </div>
             </CardContent>
@@ -442,6 +461,13 @@ export default function VehiclesPage() {
         vehicle={selectedVehicle}
         currentTire={selectedTireData}
         warehouseTires={warehouseTires}
+      />
+
+      <TireRotationDialog 
+        open={showTireRotationDialog}
+        onOpenChange={setShowTireRotationDialog}
+        vehicle={selectedVehicle}
+        tirePositions={tirePositions[selectedVehicle.id] || []}
       />
 
       <HistoryDialog 

@@ -12,7 +12,8 @@ import {
   Wrench,
   RotateCcw,
   Clock,
-  DollarSign
+  DollarSign,
+  ArrowRightLeft
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +74,7 @@ interface TireDetailsPanelProps {
   vehicle: Vehicle;
   onReplace: () => void;
   onMaintenance: () => void;
+  onRotation?: () => void;
   mobile?: boolean;
 }
 
@@ -81,10 +83,17 @@ export function TireDetailsPanel({
   vehicle,
   onReplace, 
   onMaintenance,
+  onRotation,
   mobile = false
 }: TireDetailsPanelProps) {
   if (mobile) {
-    return <MobileTireDetails tire={tire} vehicle={vehicle} onReplace={onReplace} onMaintenance={onMaintenance} />;
+    return <MobileTireDetails 
+      tire={tire} 
+      vehicle={vehicle} 
+      onReplace={onReplace} 
+      onMaintenance={onMaintenance}
+      onRotation={onRotation}
+    />;
   }
 
   return (
@@ -259,14 +268,17 @@ export function TireDetailsPanel({
             เปลี่ยนยาง
           </Button>
 
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="text-info border-info/30 hover:bg-info/10"
-          >
-            <RotateCcw className="w-4 h-4 mr-2" />
-            สลับยาง
-          </Button>
+          {onRotation && (
+            <Button 
+              size="sm" 
+              variant="outline" 
+              onClick={onRotation}
+              className="text-info border-info/30 hover:bg-info/10"
+            >
+              <ArrowRightLeft className="w-4 h-4 mr-2" />
+              สลับยาง
+            </Button>
+          )}
 
           <Button 
             size="sm" 
@@ -287,12 +299,14 @@ function MobileTireDetails({
   tire, 
   vehicle,
   onReplace, 
-  onMaintenance 
+  onMaintenance,
+  onRotation
 }: { 
   tire: TirePosition; 
   vehicle: Vehicle;
   onReplace: () => void; 
   onMaintenance: () => void; 
+  onRotation?: () => void;
 }) {
   return (
     <div className="space-y-4">
@@ -316,7 +330,7 @@ function MobileTireDetails({
           </div>
           <div>
             <span className="text-muted-foreground text-xs">ทะเบียนรถ</span>
-            <div className="font-medium">{vehicle.mileage}</div>
+            <div className="font-medium">{vehicle.licensePlate}</div>
           </div>
           <div>
             <span className="text-muted-foreground text-xs">ตำแหน่ง</span>
@@ -434,6 +448,18 @@ function MobileTireDetails({
           <span className="text-xs">เปลี่ยนยาง</span>
         </Button>
       </div>
+      
+      {/* Rotation Button - Full width on mobile */}
+      {onRotation && (
+        <Button 
+          variant="outline" 
+          onClick={onRotation}
+          className="w-full flex items-center gap-2 text-info border-info/30 hover:bg-info/10"
+        >
+          <ArrowRightLeft className="w-4 h-4" />
+          สลับยางทั้งรถ
+        </Button>
+      )}
     </div>
   );
 }

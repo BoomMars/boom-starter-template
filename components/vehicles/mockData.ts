@@ -24,6 +24,12 @@ export interface MaintenanceRecord {
   cost?: number;
   notes?: string;
   tirePosition?: string;
+  rotationPairs?: Array<{
+    fromPosition: string;
+    toPosition: string;
+    fromSerial: string;
+    toSerial: string;
+  }>;
 }
 
 export interface TirePosition {
@@ -373,7 +379,15 @@ export const tirePositions: Record<string, TirePosition[]> = {
           date: '2024-08-15',
           performedBy: 'ช่างสมชาย',
           cost: 200,
-          notes: 'สลับจาก R1 เพื่อการสึกหรอที่เท่ากัน'
+          notes: 'สลับจาก R1 เพื่อการสึกหรอที่เท่ากัน',
+          rotationPairs: [
+            {
+              fromPosition: 'R1',
+              toPosition: 'L1',
+              fromSerial: 'BR002',
+              toSerial: 'BR001'
+            }
+          ]
         }
       }
     },
@@ -401,6 +415,22 @@ export const tirePositions: Record<string, TirePosition[]> = {
           performedBy: 'ช่างสมชาย',
           cost: 0,
           notes: 'ปกติ 118 PSI'
+        },
+        ROTATION: {
+          id: 'rot-002',
+          type: 'ROTATION',
+          date: '2024-08-15',
+          performedBy: 'ช่างสมชาย',
+          cost: 200,
+          notes: 'สลับไป L1 เพื่อการสึกหรอที่เท่ากัน',
+          rotationPairs: [
+            {
+              fromPosition: 'R1',
+              toPosition: 'L1',
+              fromSerial: 'BR002',
+              toSerial: 'BR001'
+            }
+          ]
         }
       }
     },
@@ -436,6 +466,22 @@ export const tirePositions: Record<string, TirePosition[]> = {
           performedBy: 'ช่างสมชาย',
           cost: 350,
           notes: 'ปะรอยแทงเล็กจากตะปู'
+        },
+        ROTATION: {
+          id: 'rot-003',
+          type: 'ROTATION',
+          date: '2024-07-20',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 250,
+          notes: 'สลับกับ R2 ตามกำหนดการ',
+          rotationPairs: [
+            {
+              fromPosition: 'L2',
+              toPosition: 'R2',
+              fromSerial: 'LL003',
+              toSerial: 'LL004'
+            }
+          ]
         }
       }
     },
@@ -471,7 +517,25 @@ export const tirePositions: Record<string, TirePosition[]> = {
       axleNumber: 2,
       isInnerTire: false,
       purchasePrice: 8500,
-      totalMaintenanceCost: 400
+      totalMaintenanceCost: 400,
+      maintenanceHistory: {
+        ROTATION: {
+          id: 'rot-004',
+          type: 'ROTATION',
+          date: '2024-07-20',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 250,
+          notes: 'สลับกับ L2 ตามกำหนดการ',
+          rotationPairs: [
+            {
+              fromPosition: 'L2',
+              toPosition: 'R2',
+              fromSerial: 'LL003',
+              toSerial: 'LL004'
+            }
+          ]
+        }
+      }
     },
     {
       pos: 'R3',
@@ -639,6 +703,21 @@ function generateBasicTirePositions(
     // Calculate axle and inner tire info
     const axleInfo = calculateAxleInfo(posCode, wheelCount, isPickup);
     
+    // Add rotation history for some tires
+    const hasRotationHistory = Math.random() > 0.7; // 30% chance
+    let maintenanceHistory: any = {};
+    
+    if (hasRotationHistory) {
+      maintenanceHistory.ROTATION = {
+        id: `rot-${vehicleId}-${index}`,
+        type: 'ROTATION',
+        date: generateRandomDate(),
+        performedBy: 'ช่างสมชาย',
+        cost: Math.floor(Math.random() * 200) + 100,
+        notes: 'สลับยางตามกำหนดการบำรุงรักษา'
+      };
+    }
+    
     positions.push({
       pos: posCode,
       status,
@@ -654,7 +733,8 @@ function generateBasicTirePositions(
       axleNumber: axleInfo.axleNumber,
       isInnerTire: axleInfo.isInnerTire,
       purchasePrice: brand === 'Bridgestone' ? 12500 : brand === 'Michelin' ? 15000 : 8500,
-      totalMaintenanceCost: Math.floor(Math.random() * 1000)
+      totalMaintenanceCost: Math.floor(Math.random() * 1000),
+      maintenanceHistory: Object.keys(maintenanceHistory).length > 0 ? maintenanceHistory : undefined
     });
   });
   
@@ -825,7 +905,7 @@ export const warehouseTires: WarehouseTire[] = [
   }
 ];
 
-// Enhanced maintenance history with more records
+// Enhanced maintenance history with more records including tire rotations
 export const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
   'truck-001': [
     {
@@ -846,6 +926,22 @@ export const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
     },
     {
       id: '3',
+      type: 'ROTATION',
+      date: '2024-08-15',
+      performedBy: 'ช่างสมชาย',
+      cost: 400,
+      notes: 'สลับยางหน้า L1 ↔ R1 เพื่อการสึกหรอที่เท่ากัน',
+      rotationPairs: [
+        {
+          fromPosition: 'L1',
+          toPosition: 'R1',
+          fromSerial: 'BR001',
+          toSerial: 'BR002'
+        }
+      ]
+    },
+    {
+      id: '4',
       type: 'REPLACEMENT',
       date: '2024-09-15',
       performedBy: 'ช่างสมพงษ์',
@@ -854,7 +950,29 @@ export const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
       tirePosition: 'L4'
     },
     {
-      id: '4',
+      id: '5',
+      type: 'ROTATION',
+      date: '2024-07-20',
+      performedBy: 'ช่างสมพงษ์',
+      cost: 500,
+      notes: 'สลับยางหลังเพลา 2: L2 ↔ R2 และ L3 ↔ R3',
+      rotationPairs: [
+        {
+          fromPosition: 'L2',
+          toPosition: 'R2',
+          fromSerial: 'LL003',
+          toSerial: 'LL004'
+        },
+        {
+          fromPosition: 'L3',
+          toPosition: 'R3',
+          fromSerial: 'LL005',
+          toSerial: 'LL006'
+        }
+      ]
+    },
+    {
+      id: '6',
       type: 'INSPECTION',
       date: '2024-09-10',
       performedBy: 'ช่างมานะ',
@@ -863,20 +981,70 @@ export const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
   ],
   'truck-002': [
     {
-      id: '5',
+      id: '7',
       type: 'PRESSURE_CHECK',
       date: '2024-09-18',
       performedBy: 'ช่างสมพงษ์',
       notes: 'เช็คลมยาง - ปกติ'
+    },
+    {
+      id: '8',
+      type: 'ROTATION',
+      date: '2024-08-10',
+      performedBy: 'ช่างสมชาย',
+      cost: 450,
+      notes: 'สลับยางตามกำหนดการ 15,000 km',
+      rotationPairs: [
+        {
+          fromPosition: 'L2',
+          toPosition: 'L4',
+          fromSerial: 'LL120',
+          toSerial: 'LL122'
+        },
+        {
+          fromPosition: 'R2',
+          toPosition: 'R4',
+          fromSerial: 'LL121',
+          toSerial: 'LL123'
+        }
+      ]
     }
   ],
   'truck-004': [
     {
-      id: '6',
+      id: '9',
       type: 'INSPECTION',
       date: '2024-09-15',
       performedBy: 'ช่างสมชาย',
       notes: 'พบยาง 3 เส้นต้องการความสนใจ'
+    },
+    {
+      id: '10',
+      type: 'ROTATION',
+      date: '2024-07-15',
+      performedBy: 'ช่างประยุทธ',
+      cost: 600,
+      notes: 'สลับยางครั้งใหญ่ - ทั้งรถ',
+      rotationPairs: [
+        {
+          fromPosition: 'L1',
+          toPosition: 'R1',
+          fromSerial: 'UD001',
+          toSerial: 'UD002'
+        },
+        {
+          fromPosition: 'L2',
+          toPosition: 'L4',
+          fromSerial: 'UD003',
+          toSerial: 'UD007'
+        },
+        {
+          fromPosition: 'R2',
+          toPosition: 'R4',
+          fromSerial: 'UD004',
+          toSerial: 'UD008'
+        }
+      ]
     }
   ]
 };
