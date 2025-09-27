@@ -986,15 +986,15 @@ function TireDetailsPanel({
             บันทึกการดูแล
           </Button>
 
-          {/* toggle edit mode for swapping tire within vehicle
-          can swap multiple tires before saving
-          */}
+          {/* swap vehicle tire with warehouse tire */}
           <Button size="sm" variant="outline" onClick={onReplace} className="text-success border-success/30 hover:bg-success/10">
             <RotateCcw className="w-4 h-4 mr-1" />
             เปลี่ยนยาง
           </Button>
 
-          {/* swap vehicle tire with warehouse tire */}
+          {/* toggle edit mode for swapping tire within vehicle
+            can swap multiple tires before saving
+            */}
           <Button size="sm" variant="outline" className="text-success border-success/30 hover:bg-success/10">
             <RotateCcw className="w-4 h-4 mr-1" />
             สลับยาง
