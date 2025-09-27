@@ -4,7 +4,7 @@
 
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Truck } from "lucide-react";
+import { Truck, User } from "lucide-react";
 
 // Types
 interface Vehicle {
@@ -310,7 +310,7 @@ function Vehicle10WheelVisualization({
           </div>
 
           {/* Rear Axle 1 - Dual tires L2+L3, R2+R3 */}
-          <div className="absolute top-32 left-0 right-0 flex justify-between">
+          <div className="absolute top-50 left-0 right-0 flex justify-between">
             <div className="flex flex-col-2 gap-1 -ml-14">
               {getTiresByPosition(tirePositions, 'L2').map(tire => (
                 <TireComponent 
@@ -582,7 +582,7 @@ function VehicleCab({ vehicleType }: { vehicleType: 'TRUCK' | 'TRAILER' | 'PICKU
   return (
     <div className="absolute -top-6 left-1/2 transform -translate-x-1/2 w-20 h-12 bg-primary/20 rounded-t-lg border-2 border-foreground/20">
       <div className="text-xs text-center pt-2 font-semibold text-muted-foreground">
-        <Truck className="w-4 h-4 mx-auto" />
+        <User className="w-5 h-5 mx-auto" />
       </div>
     </div>
   );
