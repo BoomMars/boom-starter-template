@@ -108,8 +108,8 @@ export function TireDetailsPanel({
               <div className="font-semibold">{tire.brand} {tire.size}</div>
             </div>
             <div className="text-sm">
-              <span className="text-muted-foreground">ประเภท:</span>
-              <div className="font-semibold">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+              <span className="text-muted-foreground">ทะเบียนรถ:</span>
+              <div className="font-semibold">{vehicle.licensePlate}</div>
             </div>
             <div className="text-sm">
               <span className="text-muted-foreground">ตำแหน่ง:</span>
@@ -315,8 +315,8 @@ function MobileTireDetails({
             <div className="font-medium">{tire.brand} {tire.size}</div>
           </div>
           <div>
-            <span className="text-muted-foreground text-xs">ประเภท</span>
-            <div className="font-medium">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+            <span className="text-muted-foreground text-xs">ทะเบียนรถ</span>
+            <div className="font-medium">{vehicle.mileage}</div>
           </div>
           <div>
             <span className="text-muted-foreground text-xs">ตำแหน่ง</span>
