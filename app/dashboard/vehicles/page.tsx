@@ -363,64 +363,6 @@ export default function VehiclesPage() {
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="shadow-soft">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">รถทั้งหมด</CardTitle>
-            <Truck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{vehicles.length}</div>
-            <p className="text-xs text-muted-foreground">
-              {vehicles.filter(v => v.type === 'TRUCK').length} บรรทุก, {vehicles.filter(v => v.type === 'TRAILER').length} พ่วง, {vehicles.filter(v => v.type === 'PICKUP').length} กระบะ
-            </p>
-          </CardContent>
-        </Card>
-        
-        <Card className="shadow-soft">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">ยางต้องดูแล</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-warning" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-warning">
-              {vehicles.reduce((sum, v) => sum + v.tiresNeedingAttention, 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              จากรถ {vehicles.filter(v => v.tiresNeedingAttention > 0).length} คัน
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-soft">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">ยางทั้งหมด</CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {vehicles.reduce((sum, v) => sum + v.totalTires, 0)}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              ใช้งานปกติ
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="shadow-soft">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">ค่าบำรุงเดือนนี้</CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">18,200</div>
-            <p className="text-xs text-muted-foreground">
-              บาท (+15% จากเดือนที่แล้ว)
-            </p>
-          </CardContent>
-        </Card>
-      </div>
 
       <div className="grid gap-6 lg:grid-cols-7">
         {/* Vehicle List */}
