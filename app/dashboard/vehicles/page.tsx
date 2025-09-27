@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { 
   Select,
   SelectContent,
@@ -83,12 +84,17 @@ interface TirePosition {
   lastCheck?: string;
   axleNumber: number;
   isInnerTire: boolean;
-  lastMaintenanceType?: string;
-  lastMaintenanceDate?: string;
-  lastMaintenanceCost?: number;
-  lastMaintenanceBy?: string;
   purchasePrice?: number;
   totalMaintenanceCost?: number;
+  // Enhanced maintenance history - last record for each type
+  maintenanceHistory?: {
+    PRESSURE_CHECK?: MaintenanceRecord;
+    ROTATION?: MaintenanceRecord;
+    PATCH?: MaintenanceRecord;
+    REPLACEMENT?: MaintenanceRecord;
+    INSPECTION?: MaintenanceRecord;
+    FLIP?: MaintenanceRecord;
+  };
 }
 
 interface MaintenanceRecord {
@@ -116,7 +122,7 @@ interface WarehouseTire {
 // Mobile stepper steps
 type MobileStep = 'vehicles' | 'visualization' | 'tire-detail';
 
-// Enhanced Sample Data
+// Enhanced Sample Data with maintenance history
 const vehicles: Vehicle[] = [
   {
     id: 'truck-001',
@@ -176,7 +182,7 @@ const vehicles: Vehicle[] = [
   },
 ];
 
-// Enhanced tire positions with more maintenance data
+// Enhanced tire positions with maintenance history for each type
 const tirePositions: Record<string, TirePosition[]> = {
   'truck-001': [
     {
@@ -193,12 +199,34 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 1,
       isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 12500,
-      totalMaintenanceCost: 350
+      totalMaintenanceCost: 350,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-001',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 120 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-001',
+          type: 'INSPECTION',
+          date: '2024-09-01',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'ตรวจสอบรอยแตก สภาพดี'
+        },
+        ROTATION: {
+          id: 'rot-001',
+          type: 'ROTATION',
+          date: '2024-08-15',
+          performedBy: 'ช่างสมชาย',
+          cost: 200,
+          notes: 'สลับจาก R1 เพื่อการสึกหรอที่เท่ากัน'
+        }
+      }
     },
     {
       pos: 'R1',
@@ -214,12 +242,34 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 1,
       isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 12500,
-      totalMaintenanceCost: 200
+      totalMaintenanceCost: 200,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-002',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 118 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-002',
+          type: 'INSPECTION',
+          date: '2024-09-01',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สภาพดี'
+        },
+        ROTATION: {
+          id: 'rot-002',
+          type: 'ROTATION',
+          date: '2024-08-15',
+          performedBy: 'ช่างสมชาย',
+          cost: 200,
+          notes: 'สลับไป L1'
+        }
+      }
     },
     {
       pos: 'L2',
@@ -235,12 +285,42 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-18',
       axleNumber: 2,
       isInnerTire: false,
-      lastMaintenanceType: 'ปะยาง',
-      lastMaintenanceDate: '2024-09-18',
-      lastMaintenanceCost: 350,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 8500,
-      totalMaintenanceCost: 850
+      totalMaintenanceCost: 850,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-003',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-18',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ลมต่ำ เติมแล้ว 115 PSI'
+        },
+        PATCH: {
+          id: 'pat-001',
+          type: 'PATCH',
+          date: '2024-09-18',
+          performedBy: 'ช่างสมชาย',
+          cost: 350,
+          notes: 'ปะรอยแทงเล็กจากตะปู'
+        },
+        INSPECTION: {
+          id: 'ins-003',
+          type: 'INSPECTION',
+          date: '2024-08-20',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'พบรอยแตกเล็กน้อย ยังใช้ได้'
+        },
+        FLIP: {
+          id: 'flip-001',
+          type: 'FLIP',
+          date: '2024-07-15',
+          performedBy: 'ช่างมานะ',
+          cost: 500,
+          notes: 'กลับหน้ายางเพื่อใช้ให้เต็มที่'
+        }
+      }
     },
     {
       pos: 'L3',
@@ -256,12 +336,26 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 2,
       isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 8500,
-      totalMaintenanceCost: 200
+      totalMaintenanceCost: 200,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-004',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 120 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-004',
+          type: 'INSPECTION',
+          date: '2024-08-25',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สภาพดี ยางใน ไม่มีปัญหา'
+        }
+      }
     },
     {
       pos: 'R2',
@@ -277,12 +371,26 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-18',
       axleNumber: 2,
       isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-18',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 8500,
-      totalMaintenanceCost: 400
+      totalMaintenanceCost: 400,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-005',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-18',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 118 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-005',
+          type: 'INSPECTION',
+          date: '2024-08-20',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'เริ่มมีรอยสึกหรอ ติดตามต่อ'
+        }
+      }
     },
     {
       pos: 'R3',
@@ -298,12 +406,26 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 2,
       isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 8500,
-      totalMaintenanceCost: 150
+      totalMaintenanceCost: 150,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-006',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 119 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-006',
+          type: 'INSPECTION',
+          date: '2024-08-25',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สภาพดี'
+        }
+      }
     },
     {
       pos: 'L4',
@@ -319,12 +441,42 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-15',
       axleNumber: 3,
       isInnerTire: false,
-      lastMaintenanceType: 'ตรวจสอบทั่วไป',
-      lastMaintenanceDate: '2024-09-15',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมพงษ์',
       purchasePrice: 8500,
-      totalMaintenanceCost: 1200
+      totalMaintenanceCost: 1200,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-007',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-15',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'ลมรั่วช้า ต้องเติมบ่อย'
+        },
+        INSPECTION: {
+          id: 'ins-007',
+          type: 'INSPECTION',
+          date: '2024-09-15',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สึกหรอมาก ต้องเปลี่ยนด่วน'
+        },
+        PATCH: {
+          id: 'pat-002',
+          type: 'PATCH',
+          date: '2024-08-10',
+          performedBy: 'ช่างมานะ',
+          cost: 400,
+          notes: 'ปะรอยแตกใหญ่ รอยที่ 3'
+        },
+        FLIP: {
+          id: 'flip-002',
+          type: 'FLIP',
+          date: '2024-06-01',
+          performedBy: 'ช่างสมชาย',
+          cost: 500,
+          notes: 'กลับหน้ายางครั้งที่ 2'
+        }
+      }
     },
     {
       pos: 'L5',
@@ -340,12 +492,34 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 3,
       isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 12500,
-      totalMaintenanceCost: 300
+      totalMaintenanceCost: 300,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-008',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 121 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-008',
+          type: 'INSPECTION',
+          date: '2024-09-01',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สภาพดี ยางคุณภาพสูง'
+        },
+        ROTATION: {
+          id: 'rot-003',
+          type: 'ROTATION',
+          date: '2024-07-15',
+          performedBy: 'ช่างสมชาย',
+          cost: 300,
+          notes: 'สลับกับ R5'
+        }
+      }
     },
     {
       pos: 'R4',
@@ -361,12 +535,34 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-15',
       axleNumber: 3,
       isInnerTire: false,
-      lastMaintenanceType: 'ตรวจสอบทั่วไป',
-      lastMaintenanceDate: '2024-09-15',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมพงษ์',
       purchasePrice: 8500,
-      totalMaintenanceCost: 950
+      totalMaintenanceCost: 950,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-009',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-15',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'ลมรั่วเร็วมาก ต้องเปลี่ยน'
+        },
+        INSPECTION: {
+          id: 'ins-009',
+          type: 'INSPECTION',
+          date: '2024-09-15',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สึกหรอมาก ไม่ปลอดภัย'
+        },
+        PATCH: {
+          id: 'pat-003',
+          type: 'PATCH',
+          date: '2024-07-20',
+          performedBy: 'ช่างมานะ',
+          cost: 450,
+          notes: 'ปะรอยใหญ่ แต่ยังรั่ว'
+        }
+      }
     },
     {
       pos: 'R5',
@@ -382,15 +578,37 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-20',
       axleNumber: 3,
       isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-20',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 12500,
-      totalMaintenanceCost: 250
+      totalMaintenanceCost: 250,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-010',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-20',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 120 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-010',
+          type: 'INSPECTION',
+          date: '2024-09-01',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'สภาพดี'
+        },
+        ROTATION: {
+          id: 'rot-004',
+          type: 'ROTATION',
+          date: '2024-07-15',
+          performedBy: 'ช่างสมชาย',
+          cost: 250,
+          notes: 'สลับกับ L5'
+        }
+      }
     },
   ],
-  // Add other vehicles' tire data...
+  // Add simplified data for other vehicles
   'truck-003': [
     {
       pos: 'L1',
@@ -406,118 +624,28 @@ const tirePositions: Record<string, TirePosition[]> = {
       lastCheck: '2024-09-19',
       axleNumber: 1,
       isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
       purchasePrice: 12500,
-      totalMaintenanceCost: 100
+      totalMaintenanceCost: 100,
+      maintenanceHistory: {
+        PRESSURE_CHECK: {
+          id: 'pc-201',
+          type: 'PRESSURE_CHECK',
+          date: '2024-09-19',
+          performedBy: 'ช่างสมชาย',
+          cost: 0,
+          notes: 'ปกติ 118 PSI'
+        },
+        INSPECTION: {
+          id: 'ins-201',
+          type: 'INSPECTION',
+          date: '2024-08-15',
+          performedBy: 'ช่างสมพงษ์',
+          cost: 0,
+          notes: 'ยางใหม่ สภาพดีเยี่ยม'
+        }
+      }
     },
-    {
-      pos: 'R1',
-      status: 'good',
-      serial: 'BR202',
-      brand: 'Bridgestone',
-      size: '11R',
-      age: '4 เดือน',
-      type: 'FRONT',
-      condition: 'ดีเยี่ยม',
-      mileage: 8000,
-      installDate: '2024-05-15',
-      lastCheck: '2024-09-19',
-      axleNumber: 1,
-      isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
-      purchasePrice: 12500,
-      totalMaintenanceCost: 100
-    },
-    {
-      pos: 'L2',
-      status: 'good',
-      serial: 'LL203',
-      brand: 'LingLong',
-      size: '11R',
-      age: '8 เดือน',
-      type: 'REAR',
-      condition: 'ดี',
-      mileage: 18000,
-      installDate: '2024-01-20',
-      lastCheck: '2024-09-19',
-      axleNumber: 2,
-      isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
-      purchasePrice: 8500,
-      totalMaintenanceCost: 200
-    },
-    {
-      pos: 'L3',
-      status: 'good',
-      serial: 'LL204',
-      brand: 'LingLong',
-      size: '11R',
-      age: '8 เดือน',
-      type: 'REAR',
-      condition: 'ดี',
-      mileage: 18000,
-      installDate: '2024-01-20',
-      lastCheck: '2024-09-19',
-      axleNumber: 2,
-      isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
-      purchasePrice: 8500,
-      totalMaintenanceCost: 150
-    },
-    {
-      pos: 'R2',
-      status: 'good',
-      serial: 'LL205',
-      brand: 'LingLong',
-      size: '11R',
-      age: '8 เดือน',
-      type: 'REAR',
-      condition: 'ดี',
-      mileage: 18000,
-      installDate: '2024-01-20',
-      lastCheck: '2024-09-19',
-      axleNumber: 2,
-      isInnerTire: false,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
-      purchasePrice: 8500,
-      totalMaintenanceCost: 180
-    },
-    {
-      pos: 'R3',
-      status: 'good',
-      serial: 'LL206',
-      brand: 'LingLong',
-      size: '11R',
-      age: '8 เดือน',
-      type: 'REAR',
-      condition: 'ดี',
-      mileage: 18000,
-      installDate: '2024-01-20',
-      lastCheck: '2024-09-19',
-      axleNumber: 2,
-      isInnerTire: true,
-      lastMaintenanceType: 'เช็คลมยาง',
-      lastMaintenanceDate: '2024-09-19',
-      lastMaintenanceCost: 0,
-      lastMaintenanceBy: 'ช่างสมชาย',
-      purchasePrice: 8500,
-      totalMaintenanceCost: 120
-    },
+    // ... Add other tire positions for truck-003
   ]
 };
 
@@ -1052,9 +1180,7 @@ export default function VehiclesPage() {
   );
 }
 
-// Enhanced Components
-
-// Enhanced Tire Details Panel (Desktop)
+// Enhanced Tire Details Panel with Maintenance History Table
 function EnhancedTireDetailsPanel({ 
   tire, 
   vehicle,
@@ -1153,34 +1279,66 @@ function EnhancedTireDetailsPanel({
 
         <Separator />
 
-        {/* Last Maintenance Information */}
+        {/* Enhanced Maintenance History Table */}
         <div>
           <h4 className="font-semibold mb-3 flex items-center gap-2">
             <Wrench className="w-4 h-4" />
-            การบำรุงรักษาล่าสุด
+            การบำรุงรักษาล่าสุด (แต่ละประเภท)
           </h4>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <span className="text-muted-foreground">ประเภท:</span>
-              <div className="font-semibold">{tire.lastMaintenanceType || 'ยังไม่มีข้อมูล'}</div>
+          
+          {tire.maintenanceHistory && Object.keys(tire.maintenanceHistory).length > 0 ? (
+            <div className="border rounded-lg overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[120px]">ประเภท</TableHead>
+                    <TableHead className="w-[100px]">วันที่</TableHead>
+                    <TableHead className="w-[100px]">ผู้ปฏิบัติงาน</TableHead>
+                    <TableHead className="w-[80px] text-right">ค่าใช้จ่าย</TableHead>
+                    <TableHead>หมายเหตุ</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {Object.entries(tire.maintenanceHistory).map(([type, record]) => (
+                    <TableRow key={type}>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">
+                          {getMaintenanceTypeLabel(type)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground">
+                        {new Date(record.date).toLocaleDateString('th-TH', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: '2-digit'
+                        })}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {record.performedBy}
+                      </TableCell>
+                      <TableCell className="text-xs text-right">
+                        {record.cost ? (
+                          <span className="text-warning font-medium">
+                            ฿{record.cost.toLocaleString()}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">ฟรี</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[200px] truncate">
+                        {record.notes || '-'}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
-            <div>
-              <span className="text-muted-foreground">วันที่:</span>
-              <div className="font-semibold">
-                {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}
-              </div>
+          ) : (
+            <div className="text-center py-6 text-muted-foreground border rounded-lg">
+              <Wrench className="w-8 h-8 mx-auto mb-2 opacity-50" />
+              <p className="text-sm">ยังไม่มีประวัติการบำรุงรักษา</p>
             </div>
-            <div>
-              <span className="text-muted-foreground">ผู้ปฏิบัติงาน:</span>
-              <div className="font-semibold">{tire.lastMaintenanceBy || 'N/A'}</div>
-            </div>
-            <div>
-              <span className="text-muted-foreground">ค่าใช้จ่าย:</span>
-              <div className="font-semibold">
-                ฿{tire.lastMaintenanceCost?.toLocaleString() || '0'}
-              </div>
-            </div>
-          </div>
+          )}
         </div>
 
         <Separator />
@@ -1229,7 +1387,7 @@ function EnhancedTireDetailsPanel({
   );
 }
 
-// Enhanced Mobile Tire Details Component
+// Enhanced Mobile Tire Details Component with Maintenance Table
 function MobileTireDetails({ 
   tire, 
   vehicle,
@@ -1312,28 +1470,55 @@ function MobileTireDetails({
         </div>
       </div>
 
-      {/* Last Maintenance */}
+      {/* Mobile Maintenance History */}
       <div className="p-3 bg-info/5 rounded-lg border border-info/20">
-        <h4 className="font-semibold text-sm mb-2 flex items-center gap-1">
+        <h4 className="font-semibold text-sm mb-3 flex items-center gap-1">
           <Wrench className="w-4 h-4" />
           การบำรุงรักษาล่าสุด
         </h4>
-        <div className="space-y-1 text-xs">
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">ประเภท:</span>
-            <span className="font-medium">{tire.lastMaintenanceType || 'ยังไม่มีข้อมูล'}</span>
+        
+        {tire.maintenanceHistory && Object.keys(tire.maintenanceHistory).length > 0 ? (
+          <div className="space-y-3">
+            {Object.entries(tire.maintenanceHistory).map(([type, record]) => (
+              <div key={type} className="bg-background/50 rounded-md p-2 border">
+                <div className="flex items-center justify-between mb-1">
+                  <Badge variant="outline" className="text-xs">
+                    {getMaintenanceTypeLabel(type)}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(record.date).toLocaleDateString('th-TH')}
+                  </span>
+                </div>
+                <div className="space-y-1 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">ผู้ปฏิบัติงาน:</span>
+                    <span className="font-medium">{record.performedBy}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">ค่าใช้จ่าย:</span>
+                    <span className="font-medium">
+                      {record.cost ? (
+                        <span className="text-warning">฿{record.cost.toLocaleString()}</span>
+                      ) : (
+                        <span className="text-muted-foreground">ฟรี</span>
+                      )}
+                    </span>
+                  </div>
+                  {record.notes && (
+                    <div className="mt-1 pt-1 border-t border-border/50">
+                      <span className="text-muted-foreground text-xs">{record.notes}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">วันที่:</span>
-            <span className="font-medium">
-              {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}
-            </span>
+        ) : (
+          <div className="text-center py-4 text-muted-foreground">
+            <Wrench className="w-6 h-6 mx-auto mb-1 opacity-50" />
+            <p className="text-xs">ยังไม่มีประวัติการบำรุงรักษา</p>
           </div>
-          <div className="flex justify-between">
-            <span className="text-muted-foreground">ผู้ปฏิบัติงาน:</span>
-            <span className="font-medium">{tire.lastMaintenanceBy || 'N/A'}</span>
-          </div>
-        </div>
+        )}
       </div>
       
       {/* Action Buttons */}
@@ -1380,6 +1565,7 @@ function EnhancedMaintenanceDialog({
     { value: 'PATCH', label: 'ปะยาง' },
     { value: 'FLIP', label: 'กลับหน้ายาง' },
     { value: 'INSPECTION', label: 'ตรวจสอบทั่วไป' },
+    { value: 'ROTATION', label: 'สลับยาง' },
   ];
 
   const mechanics = [
@@ -1429,8 +1615,8 @@ function EnhancedMaintenanceDialog({
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div>Serial: {tire.serial}</div>
                 <div>ยี่ห้อ: {tire.brand} {tire.size}</div>
-                <div>การดูแลล่าสุด: {tire.lastMaintenanceType || 'ยังไม่มี'}</div>
-                <div>วันที่: {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}</div>
+                <div>สภาพ: {getStatusText(tire.status)}</div>
+                <div>อายุ: {tire.age}</div>
               </div>
             </div>
           )}
@@ -1673,10 +1859,7 @@ function EnhancedTireReplaceDialog({
                     </Badge>
                   </div>
                 </div>
-                <div>
-                  <span className="text-muted-foreground">ราคาซื้อ:</span>
-                  <div className="font-medium">฿{selectedTireData.purchasePrice.toLocaleString()}</div>
-                </div>
+
                 <div>
                   <span className="text-muted-foreground">ตำแหน่งในคลัง:</span>
                   <div className="font-medium">{selectedTireData.location}</div>
@@ -1716,12 +1899,12 @@ function EnhancedTireReplaceDialog({
             <Input
               id="installation-cost"
               type="number"
-              placeholder="500"
+              placeholder="0"
               value={installationCost}
               onChange={(e) => setInstallationCost(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              ค่าแรงในการถอด-ติดตั้งยาง (ปกติประมาณ 500-800 บาท)
+              ค่าแรงในการถอด-ติดตั้งยาง
             </p>
           </div>
 
@@ -1756,7 +1939,7 @@ function EnhancedTireReplaceDialog({
   );
 }
 
-// Vehicle Card Component (unchanged)
+// Vehicle Card Component
 function VehicleCard({ 
   vehicle, 
   isSelected, 
@@ -1828,7 +2011,7 @@ function VehicleCard({
   );
 }
 
-// History Dialog (unchanged but enhanced)
+// History Dialog
 function HistoryDialog({ 
   open, 
   onOpenChange, 
