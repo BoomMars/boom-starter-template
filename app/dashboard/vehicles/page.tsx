@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
 import { 
   Truck, 
   Search, 
@@ -42,13 +43,17 @@ import {
   AlertCircle,
   ArrowLeft,
   ChevronRight,
-  Home
+  Home,
+  Calendar,
+  TrendingUp,
+  CheckCircle2,
+  Info
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TireStatusLegend, VehicleVisualization } from "@/components/vehicles/VehicleVisualization";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-// Types
+// Enhanced Types
 interface Vehicle {
   id: string;
   name: string;
@@ -56,7 +61,7 @@ interface Vehicle {
   licensePlate: string;
   brand: string;
   model: string;
-  wheelCount: number; // 4, 6, 10, 12
+  wheelCount: number;
   isActive: boolean;
   totalTires: number;
   tiresNeedingAttention: number;
@@ -78,11 +83,17 @@ interface TirePosition {
   lastCheck?: string;
   axleNumber: number;
   isInnerTire: boolean;
+  lastMaintenanceType?: string;
+  lastMaintenanceDate?: string;
+  lastMaintenanceCost?: number;
+  lastMaintenanceBy?: string;
+  purchasePrice?: number;
+  totalMaintenanceCost?: number;
 }
 
 interface MaintenanceRecord {
   id: string;
-  type: 'PRESSURE_CHECK' | 'ROTATION' | 'PATCH' | 'REPLACEMENT' | 'INSPECTION';
+  type: 'PRESSURE_CHECK' | 'ROTATION' | 'PATCH' | 'REPLACEMENT' | 'INSPECTION' | 'FLIP';
   date: string;
   performedBy: string;
   cost?: number;
@@ -90,10 +101,22 @@ interface MaintenanceRecord {
   tirePosition?: string;
 }
 
+interface WarehouseTire {
+  id: string;
+  serialNumber: string;
+  brand: string;
+  size: string;
+  condition: 'EXCELLENT' | 'GOOD' | 'FAIR';
+  purchasePrice: number;
+  purchaseDate: string;
+  location: string;
+  notes?: string;
+}
+
 // Mobile stepper steps
 type MobileStep = 'vehicles' | 'visualization' | 'tire-detail';
 
-// Updated Sample Data with more vehicle types including trailers
+// Enhanced Sample Data
 const vehicles: Vehicle[] = [
   {
     id: 'truck-001',
@@ -138,34 +161,6 @@ const vehicles: Vehicle[] = [
     mileage: 75000
   },
   {
-    id: 'truck-004',
-    name: 'รถสิบสองล้อ 001',
-    type: 'TRUCK',
-    licensePlate: 'กจ-2222',
-    brand: 'Hino',
-    model: 'GH 280',
-    wheelCount: 12,
-    isActive: true,
-    totalTires: 12,
-    tiresNeedingAttention: 3,
-    lastMaintenance: '2024-09-17',
-    mileage: 156000
-  },
-  {
-    id: 'pickup-001',
-    name: 'รถกระบะ 001',
-    type: 'PICKUP',
-    licensePlate: 'มน-1111',
-    brand: 'Toyota',
-    model: 'Hilux Revo',
-    wheelCount: 4,
-    isActive: true,
-    totalTires: 4,
-    tiresNeedingAttention: 0,
-    lastMaintenance: '2024-09-22',
-    mileage: 45000
-  },
-  {
     id: 'trailer-001',
     name: 'รถพ่วง 001',
     type: 'TRAILER',
@@ -177,109 +172,413 @@ const vehicles: Vehicle[] = [
     totalTires: 12,
     tiresNeedingAttention: 1,
     lastMaintenance: '2024-09-21',
-    mileage: 0 // Trailers don't have engines
-  },
-  {
-    id: 'trailer-002',
-    name: 'รถพ่วง 002',
-    type: 'TRAILER',
-    licensePlate: 'กด-8888',
-    brand: 'Custom',
-    model: 'Full-Trailer',
-    wheelCount: 10,
-    isActive: true,
-    totalTires: 10,
-    tiresNeedingAttention: 2,
-    lastMaintenance: '2024-09-16',
     mileage: 0
   },
 ];
 
-// Updated tire positions with trailers
+// Enhanced tire positions with more maintenance data
 const tirePositions: Record<string, TirePosition[]> = {
   'truck-001': [
-    // Front axle
-    { pos: 'L1', status: 'good', serial: 'BR001', brand: 'Bridgestone', size: '11R', age: '6 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-20', axleNumber: 1, isInnerTire: false },
-    { pos: 'R1', status: 'good', serial: 'BR002', brand: 'Bridgestone', size: '11R', age: '6 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-20', axleNumber: 1, isInnerTire: false },
-    
-    // Rear axle 1 - dual tires
-    { pos: 'L2', status: 'warning', serial: 'LL003', brand: 'LingLong', size: '11R', age: '14 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 35000, installDate: '2023-07-10', lastCheck: '2024-09-18', axleNumber: 2, isInnerTire: false },
-    { pos: 'L3', status: 'good', serial: 'LL005', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 20000, installDate: '2024-01-15', lastCheck: '2024-09-20', axleNumber: 2, isInnerTire: true },
-    { pos: 'R2', status: 'warning', serial: 'LL004', brand: 'LingLong', size: '11R', age: '14 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 35000, installDate: '2023-07-10', lastCheck: '2024-09-18', axleNumber: 2, isInnerTire: false },
-    { pos: 'R3', status: 'good', serial: 'LL006', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 20000, installDate: '2024-01-15', lastCheck: '2024-09-20', axleNumber: 2, isInnerTire: true },
-    
-    // Rear axle 2 - dual tires
-    { pos: 'L4', status: 'critical', serial: 'LL007', brand: 'LingLong', size: '11R', age: '18 เดือน', type: 'REAR', condition: 'ต้องเปลี่ยน', mileage: 45000, installDate: '2023-03-10', lastCheck: '2024-09-15', axleNumber: 3, isInnerTire: false },
-    { pos: 'L5', status: 'good', serial: 'BR009', brand: 'Bridgestone', size: '11R', age: '10 เดือน', type: 'REAR', condition: 'ดี', mileage: 25000, installDate: '2023-11-20', lastCheck: '2024-09-20', axleNumber: 3, isInnerTire: true },
-    { pos: 'R4', status: 'critical', serial: 'LL008', brand: 'LingLong', size: '11R', age: '18 เดือน', type: 'REAR', condition: 'ต้องเปลี่ยน', mileage: 45000, installDate: '2023-03-10', lastCheck: '2024-09-15', axleNumber: 3, isInnerTire: false },
-    { pos: 'R5', status: 'good', serial: 'BR010', brand: 'Bridgestone', size: '11R', age: '10 เดือน', type: 'REAR', condition: 'ดี', mileage: 25000, installDate: '2023-11-20', lastCheck: '2024-09-20', axleNumber: 3, isInnerTire: true },
+    {
+      pos: 'L1',
+      status: 'good',
+      serial: 'BR001',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '6 เดือน',
+      type: 'FRONT',
+      condition: 'ดีเยี่ยม',
+      mileage: 15000,
+      installDate: '2024-03-15',
+      lastCheck: '2024-09-20',
+      axleNumber: 1,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 350
+    },
+    {
+      pos: 'R1',
+      status: 'good',
+      serial: 'BR002',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '6 เดือน',
+      type: 'FRONT',
+      condition: 'ดีเยี่ยม',
+      mileage: 15000,
+      installDate: '2024-03-15',
+      lastCheck: '2024-09-20',
+      axleNumber: 1,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 200
+    },
+    {
+      pos: 'L2',
+      status: 'warning',
+      serial: 'LL003',
+      brand: 'LingLong',
+      size: '11R',
+      age: '14 เดือน',
+      type: 'REAR',
+      condition: 'ปานกลาง',
+      mileage: 35000,
+      installDate: '2023-07-10',
+      lastCheck: '2024-09-18',
+      axleNumber: 2,
+      isInnerTire: false,
+      lastMaintenanceType: 'ปะยาง',
+      lastMaintenanceDate: '2024-09-18',
+      lastMaintenanceCost: 350,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 850
+    },
+    {
+      pos: 'L3',
+      status: 'good',
+      serial: 'LL005',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 20000,
+      installDate: '2024-01-15',
+      lastCheck: '2024-09-20',
+      axleNumber: 2,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 200
+    },
+    {
+      pos: 'R2',
+      status: 'warning',
+      serial: 'LL004',
+      brand: 'LingLong',
+      size: '11R',
+      age: '14 เดือน',
+      type: 'REAR',
+      condition: 'ปานกลาง',
+      mileage: 35000,
+      installDate: '2023-07-10',
+      lastCheck: '2024-09-18',
+      axleNumber: 2,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-18',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 400
+    },
+    {
+      pos: 'R3',
+      status: 'good',
+      serial: 'LL006',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 20000,
+      installDate: '2024-01-15',
+      lastCheck: '2024-09-20',
+      axleNumber: 2,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 150
+    },
+    {
+      pos: 'L4',
+      status: 'critical',
+      serial: 'LL007',
+      brand: 'LingLong',
+      size: '11R',
+      age: '18 เดือน',
+      type: 'REAR',
+      condition: 'ต้องเปลี่ยน',
+      mileage: 45000,
+      installDate: '2023-03-10',
+      lastCheck: '2024-09-15',
+      axleNumber: 3,
+      isInnerTire: false,
+      lastMaintenanceType: 'ตรวจสอบทั่วไป',
+      lastMaintenanceDate: '2024-09-15',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมพงษ์',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 1200
+    },
+    {
+      pos: 'L5',
+      status: 'good',
+      serial: 'BR009',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '10 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 25000,
+      installDate: '2023-11-20',
+      lastCheck: '2024-09-20',
+      axleNumber: 3,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 300
+    },
+    {
+      pos: 'R4',
+      status: 'critical',
+      serial: 'LL008',
+      brand: 'LingLong',
+      size: '11R',
+      age: '18 เดือน',
+      type: 'REAR',
+      condition: 'ต้องเปลี่ยน',
+      mileage: 45000,
+      installDate: '2023-03-10',
+      lastCheck: '2024-09-15',
+      axleNumber: 3,
+      isInnerTire: false,
+      lastMaintenanceType: 'ตรวจสอบทั่วไป',
+      lastMaintenanceDate: '2024-09-15',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมพงษ์',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 950
+    },
+    {
+      pos: 'R5',
+      status: 'good',
+      serial: 'BR010',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '10 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 25000,
+      installDate: '2023-11-20',
+      lastCheck: '2024-09-20',
+      axleNumber: 3,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-20',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 250
+    },
   ],
+  // Add other vehicles' tire data...
   'truck-003': [
-    // 6-wheel truck positions
-    { pos: 'L1', status: 'good', serial: 'BR201', brand: 'Bridgestone', size: '11R', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-19', axleNumber: 1, isInnerTire: false },
-    { pos: 'R1', status: 'good', serial: 'BR202', brand: 'Bridgestone', size: '11R', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-19', axleNumber: 1, isInnerTire: false },
-    { pos: 'L2', status: 'good', serial: 'LL203', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-01-20', lastCheck: '2024-09-19', axleNumber: 2, isInnerTire: false },
-    { pos: 'L3', status: 'good', serial: 'LL204', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-01-20', lastCheck: '2024-09-19', axleNumber: 2, isInnerTire: true },
-    { pos: 'R2', status: 'good', serial: 'LL205', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-01-20', lastCheck: '2024-09-19', axleNumber: 2, isInnerTire: false },
-    { pos: 'R3', status: 'good', serial: 'LL206', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-01-20', lastCheck: '2024-09-19', axleNumber: 2, isInnerTire: true },
-  ],
-  'truck-004': [
-    // 12-wheel truck positions
-    { pos: 'L1', status: 'good', serial: 'BR301', brand: 'Bridgestone', size: '11R', age: '3 เดือน', type: 'FRONT', condition: 'ใหม่', mileage: 5000, installDate: '2024-06-15', lastCheck: '2024-09-17', axleNumber: 1, isInnerTire: false },
-    { pos: 'R1', status: 'good', serial: 'BR302', brand: 'Bridgestone', size: '11R', age: '3 เดือน', type: 'FRONT', condition: 'ใหม่', mileage: 5000, installDate: '2024-06-15', lastCheck: '2024-09-17', axleNumber: 1, isInnerTire: false },
-    { pos: 'L2', status: 'good', serial: 'BR303', brand: 'Bridgestone', size: '11R', age: '3 เดือน', type: 'FRONT', condition: 'ใหม่', mileage: 5000, installDate: '2024-06-15', lastCheck: '2024-09-17', axleNumber: 2, isInnerTire: false },
-    { pos: 'R2', status: 'good', serial: 'BR304', brand: 'Bridgestone', size: '11R', age: '3 เดือน', type: 'FRONT', condition: 'ใหม่', mileage: 5000, installDate: '2024-06-15', lastCheck: '2024-09-17', axleNumber: 2, isInnerTire: false },
-    
-    // Rear axles - dual tires
-    { pos: 'L3', status: 'warning', serial: 'LL305', brand: 'LingLong', size: '11R', age: '12 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 30000, installDate: '2023-09-15', lastCheck: '2024-09-17', axleNumber: 3, isInnerTire: false },
-    { pos: 'L4', status: 'good', serial: 'LL306', brand: 'LingLong', size: '11R', age: '8 เดือน', type: 'REAR', condition: 'ดี', mileage: 20000, installDate: '2024-01-15', lastCheck: '2024-09-17', axleNumber: 3, isInnerTire: true },
-    { pos: 'R3', status: 'warning', serial: 'LL307', brand: 'LingLong', size: '11R', age: '12 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 30000, installDate: '2023-09-15', lastCheck: '2024-09-17', axleNumber: 3, isInnerTire: false },
-    { pos: 'R4', status: 'critical', serial: 'LL308', brand: 'LingLong', size: '11R', age: '16 เดือน', type: 'REAR', condition: 'ต้องเปลี่ยน', mileage: 40000, installDate: '2023-05-15', lastCheck: '2024-09-17', axleNumber: 3, isInnerTire: true },
-    
-    { pos: 'L5', status: 'good', serial: 'LL309', brand: 'LingLong', size: '11R', age: '6 เดือน', type: 'REAR', condition: 'ดี', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-17', axleNumber: 4, isInnerTire: false },
-    { pos: 'L6', status: 'good', serial: 'LL310', brand: 'LingLong', size: '11R', age: '6 เดือน', type: 'REAR', condition: 'ดี', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-17', axleNumber: 4, isInnerTire: true },
-    { pos: 'R5', status: 'good', serial: 'LL311', brand: 'LingLong', size: '11R', age: '6 เดือน', type: 'REAR', condition: 'ดี', mileage: 15000, installDate: '2024-03-15', lastCheck: '2024-09-17', axleNumber: 4, isInnerTire: false },
-    { pos: 'R6', status: 'warning', serial: 'LL312', brand: 'LingLong', size: '11R', age: '11 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 28000, installDate: '2023-10-15', lastCheck: '2024-09-17', axleNumber: 4, isInnerTire: true },
-  ],
-  'pickup-001': [
-    { pos: 'FL', status: 'good', serial: 'TO001', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 1, isInnerTire: false },
-    { pos: 'FR', status: 'good', serial: 'TO002', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'FRONT', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 1, isInnerTire: false },
-    { pos: 'RL', status: 'good', serial: 'TO003', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 2, isInnerTire: false },
-    { pos: 'RR', status: 'good', serial: 'TO004', brand: 'Toyo', size: '265/65R17', age: '4 เดือน', type: 'REAR', condition: 'ดีเยี่ยม', mileage: 8000, installDate: '2024-05-15', lastCheck: '2024-09-22', axleNumber: 2, isInnerTire: false },
-  ],
-  'trailer-001': [
-    // 12-wheel trailer - no front axles, all rear
-    { pos: 'L1', status: 'good', serial: 'TR401', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: false },
-    { pos: 'L2', status: 'good', serial: 'TR402', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: true },
-    { pos: 'R1', status: 'good', serial: 'TR403', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: false },
-    { pos: 'R2', status: 'good', serial: 'TR404', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 1, isInnerTire: true },
-    
-    { pos: 'L3', status: 'good', serial: 'TR405', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: false },
-    { pos: 'L4', status: 'warning', serial: 'TR406', brand: 'LingLong', size: '295/80', age: '9 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 22000, installDate: '2023-12-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: true },
-    { pos: 'R3', status: 'good', serial: 'TR407', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: false },
-    { pos: 'R4', status: 'good', serial: 'TR408', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 2, isInnerTire: true },
-    
-    { pos: 'L5', status: 'good', serial: 'TR409', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: false },
-    { pos: 'L6', status: 'good', serial: 'TR410', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: true },
-    { pos: 'R5', status: 'good', serial: 'TR411', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: false },
-    { pos: 'R6', status: 'good', serial: 'TR412', brand: 'LingLong', size: '295/80', age: '5 เดือน', type: 'REAR', condition: 'ดี', mileage: 12000, installDate: '2024-04-21', lastCheck: '2024-09-21', axleNumber: 3, isInnerTire: true },
-  ],
-  'trailer-002': [
-    // 10-wheel trailer positions
-    { pos: 'L1', status: 'good', serial: 'TR501', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: false },
-    { pos: 'L2', status: 'warning', serial: 'TR502', brand: 'LingLong', size: '295/80', age: '11 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 28000, installDate: '2023-10-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: true },
-    { pos: 'R1', status: 'good', serial: 'TR503', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: false },
-    { pos: 'R2', status: 'warning', serial: 'TR504', brand: 'LingLong', size: '295/80', age: '11 เดือน', type: 'REAR', condition: 'ปานกลาง', mileage: 28000, installDate: '2023-10-16', lastCheck: '2024-09-16', axleNumber: 1, isInnerTire: true },
-    
-    { pos: 'L3', status: 'good', serial: 'TR505', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: false },
-    { pos: 'L4', status: 'good', serial: 'TR506', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: true },
-    { pos: 'R3', status: 'good', serial: 'TR507', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: false },
-    { pos: 'R4', status: 'good', serial: 'TR508', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 2, isInnerTire: true },
-    
-    { pos: 'L5', status: 'good', serial: 'TR509', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 3, isInnerTire: false },
-    { pos: 'R5', status: 'good', serial: 'TR510', brand: 'LingLong', size: '295/80', age: '7 เดือน', type: 'REAR', condition: 'ดี', mileage: 18000, installDate: '2024-02-16', lastCheck: '2024-09-16', axleNumber: 3, isInnerTire: false },
+    {
+      pos: 'L1',
+      status: 'good',
+      serial: 'BR201',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '4 เดือน',
+      type: 'FRONT',
+      condition: 'ดีเยี่ยม',
+      mileage: 8000,
+      installDate: '2024-05-15',
+      lastCheck: '2024-09-19',
+      axleNumber: 1,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 100
+    },
+    {
+      pos: 'R1',
+      status: 'good',
+      serial: 'BR202',
+      brand: 'Bridgestone',
+      size: '11R',
+      age: '4 เดือน',
+      type: 'FRONT',
+      condition: 'ดีเยี่ยม',
+      mileage: 8000,
+      installDate: '2024-05-15',
+      lastCheck: '2024-09-19',
+      axleNumber: 1,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 12500,
+      totalMaintenanceCost: 100
+    },
+    {
+      pos: 'L2',
+      status: 'good',
+      serial: 'LL203',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 18000,
+      installDate: '2024-01-20',
+      lastCheck: '2024-09-19',
+      axleNumber: 2,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 200
+    },
+    {
+      pos: 'L3',
+      status: 'good',
+      serial: 'LL204',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 18000,
+      installDate: '2024-01-20',
+      lastCheck: '2024-09-19',
+      axleNumber: 2,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 150
+    },
+    {
+      pos: 'R2',
+      status: 'good',
+      serial: 'LL205',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 18000,
+      installDate: '2024-01-20',
+      lastCheck: '2024-09-19',
+      axleNumber: 2,
+      isInnerTire: false,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 180
+    },
+    {
+      pos: 'R3',
+      status: 'good',
+      serial: 'LL206',
+      brand: 'LingLong',
+      size: '11R',
+      age: '8 เดือน',
+      type: 'REAR',
+      condition: 'ดี',
+      mileage: 18000,
+      installDate: '2024-01-20',
+      lastCheck: '2024-09-19',
+      axleNumber: 2,
+      isInnerTire: true,
+      lastMaintenanceType: 'เช็คลมยาง',
+      lastMaintenanceDate: '2024-09-19',
+      lastMaintenanceCost: 0,
+      lastMaintenanceBy: 'ช่างสมชาย',
+      purchasePrice: 8500,
+      totalMaintenanceCost: 120
+    },
   ]
 };
+
+// Warehouse tires for replacement selection
+const warehouseTires: WarehouseTire[] = [
+  {
+    id: 'wh-001',
+    serialNumber: 'BR101',
+    brand: 'Bridgestone',
+    size: '11R',
+    condition: 'EXCELLENT',
+    purchasePrice: 12500,
+    purchaseDate: '2024-08-15',
+    location: 'คลัง A-1',
+    notes: 'ยางใหม่ พร้อมใช้งาน'
+  },
+  {
+    id: 'wh-002',
+    serialNumber: 'LL301',
+    brand: 'LingLong',
+    size: '11R',
+    condition: 'EXCELLENT',
+    purchasePrice: 8500,
+    purchaseDate: '2024-09-01',
+    location: 'คลัง A-2',
+    notes: 'ยางใหม่ จากล็อตล่าสุด'
+  },
+  {
+    id: 'wh-003',
+    serialNumber: 'BR102',
+    brand: 'Bridgestone',
+    size: '11R',
+    condition: 'GOOD',
+    purchasePrice: 12500,
+    purchaseDate: '2024-07-20',
+    location: 'คลัง A-1',
+    notes: 'ยางคืนจากรถพ่วง สภาพดี'
+  },
+  {
+    id: 'wh-004',
+    serialNumber: 'MC401',
+    brand: 'Michelin',
+    size: '11R',
+    condition: 'EXCELLENT',
+    purchasePrice: 15000,
+    purchaseDate: '2024-09-10',
+    location: 'คลัง B-1',
+    notes: 'ยางพรีเมียม สำหรับรถหัวลาก'
+  },
+  {
+    id: 'wh-005',
+    serialNumber: 'LL302',
+    brand: 'LingLong',
+    size: '295/80',
+    condition: 'EXCELLENT',
+    purchasePrice: 9000,
+    purchaseDate: '2024-08-25',
+    location: 'คลัง A-3',
+    notes: 'ยางเทรลเลอร์ ใหม่'
+  }
+];
 
 const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
   'truck-001': [
@@ -306,22 +605,6 @@ const maintenanceHistory: Record<string, MaintenanceRecord[]> = {
       performedBy: 'ช่างสมพงษ์',
       cost: 800,
       notes: 'สลับยางหน้า-หลัง'
-    }
-  ],
-  'trailer-001': [
-    {
-      id: '1',
-      type: 'PRESSURE_CHECK',
-      date: '2024-09-21',
-      performedBy: 'ช่างสมชาย',
-      notes: 'เช็คลมยางทุกตำแหน่ง - ปกติ'
-    },
-    {
-      id: '2',
-      type: 'INSPECTION',
-      date: '2024-09-15',
-      performedBy: 'ช่างสมพงษ์',
-      notes: 'ตรวจสอบสภาพยางรายเดือน'
     }
   ]
 };
@@ -533,8 +816,9 @@ export default function VehiclesPage() {
               </div>
 
               {selectedTireData && (
-                <TireDetailsPanel 
+                <EnhancedTireDetailsPanel 
                   tire={selectedTireData}
+                  vehicle={selectedVehicle}
                   onReplace={() => setShowTireReplaceDialog(true)}
                   onMaintenance={() => setShowMaintenanceDialog(true)}
                 />
@@ -543,20 +827,20 @@ export default function VehiclesPage() {
           </Card>
         </div>
 
-        {/* Dialogs */}
-        <MaintenanceDialog 
+        {/* Enhanced Dialogs */}
+        <EnhancedMaintenanceDialog 
           open={showMaintenanceDialog}
           onOpenChange={setShowMaintenanceDialog}
           vehicle={selectedVehicle}
-          tirePosition={selectedTirePosition}
+          tire={selectedTireData}
         />
 
-        <TireReplaceDialog 
+        <EnhancedTireReplaceDialog 
           open={showTireReplaceDialog}
           onOpenChange={setShowTireReplaceDialog}
           vehicle={selectedVehicle}
-          tirePosition={selectedTirePosition}
           currentTire={selectedTireData}
+          warehouseTires={warehouseTires}
         />
 
         <HistoryDialog 
@@ -569,7 +853,7 @@ export default function VehiclesPage() {
     );
   }
 
-  // Mobile Layout with Stepper
+  // Mobile Layout with Stepper (same structure but with enhanced components)
   return (
     <div className="flex flex-1 flex-col gap-4">
       {/* Mobile Header */}
@@ -733,6 +1017,7 @@ export default function VehiclesPage() {
             <CardContent>
               <MobileTireDetails 
                 tire={selectedTireData}
+                vehicle={selectedVehicle}
                 onReplace={() => setShowTireReplaceDialog(true)}
                 onMaintenance={() => setShowMaintenanceDialog(true)}
               />
@@ -741,20 +1026,20 @@ export default function VehiclesPage() {
         )}
       </Card>
 
-      {/* Mobile Dialogs */}
-      <MaintenanceDialog 
+      {/* Mobile Enhanced Dialogs */}
+      <EnhancedMaintenanceDialog 
         open={showMaintenanceDialog}
         onOpenChange={setShowMaintenanceDialog}
         vehicle={selectedVehicle}
-        tirePosition={selectedTirePosition}
+        tire={selectedTireData}
       />
 
-      <TireReplaceDialog 
+      <EnhancedTireReplaceDialog 
         open={showTireReplaceDialog}
         onOpenChange={setShowTireReplaceDialog}
         vehicle={selectedVehicle}
-        tirePosition={selectedTirePosition}
         currentTire={selectedTireData}
+        warehouseTires={warehouseTires}
       />
 
       <HistoryDialog 
@@ -767,7 +1052,711 @@ export default function VehiclesPage() {
   );
 }
 
-// Vehicle Card Component
+// Enhanced Components
+
+// Enhanced Tire Details Panel (Desktop)
+function EnhancedTireDetailsPanel({ 
+  tire, 
+  vehicle,
+  onReplace, 
+  onMaintenance 
+}: { 
+  tire: TirePosition; 
+  vehicle: Vehicle;
+  onReplace: () => void; 
+  onMaintenance: () => void; 
+}) {
+  return (
+    <Card className="mt-6 border-primary/30 bg-primary/5 shadow-soft">
+      <CardHeader>
+        <CardTitle className="text-lg flex items-center gap-2">
+          <Eye className="w-5 h-5 text-primary" />
+          รายละเอียดยาง - ตำแหน่ง {tire.pos}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        {/* Basic Information Grid */}
+        <div className="grid grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <div className="text-sm">
+              <span className="text-muted-foreground">Serial Number:</span>
+              <div className="font-semibold text-base">{tire.serial}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">ยี่ห้อ/ขนาด:</span>
+              <div className="font-semibold">{tire.brand} {tire.size}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">ประเภท:</span>
+              <div className="font-semibold">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">ตำแหน่ง:</span>
+              <div className="font-semibold">เพลาที่ {tire.axleNumber} {tire.isInnerTire ? '(ใน)' : '(นอก)'}</div>
+            </div>
+          </div>
+          <div className="space-y-3">
+            <div className="text-sm">
+              <span className="text-muted-foreground">สภาพ:</span>
+              <div className="mt-1">
+                <Badge className={cn(getStatusClasses(tire.status))}>
+                  {getStatusText(tire.status)}
+                </Badge>
+              </div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">อายุการใช้งาน:</span>
+              <div className="font-semibold">{tire.age}</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">ระยะทาง:</span>
+              <div className="font-semibold">{tire.mileage?.toLocaleString()} km</div>
+            </div>
+            <div className="text-sm">
+              <span className="text-muted-foreground">วันที่ติดตั้ง:</span>
+              <div className="font-semibold">
+                {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Financial Information */}
+        <div>
+          <h4 className="font-semibold mb-3 flex items-center gap-2">
+            <DollarSign className="w-4 h-4" />
+            ข้อมูลการเงิน
+          </h4>
+          <div className="grid grid-cols-3 gap-4 text-sm">
+            <div>
+              <span className="text-muted-foreground">ราคาซื้อ:</span>
+              <div className="font-semibold text-primary">
+                ฿{tire.purchasePrice?.toLocaleString() || 'N/A'}
+              </div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">ค่าบำรุงรักษา:</span>
+              <div className="font-semibold text-warning">
+                ฿{tire.totalMaintenanceCost?.toLocaleString() || '0'}
+              </div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">ต้นทุนรวม:</span>
+              <div className="font-semibold">
+                ฿{((tire.purchasePrice || 0) + (tire.totalMaintenanceCost || 0)).toLocaleString()}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Last Maintenance Information */}
+        <div>
+          <h4 className="font-semibold mb-3 flex items-center gap-2">
+            <Wrench className="w-4 h-4" />
+            การบำรุงรักษาล่าสุด
+          </h4>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div>
+              <span className="text-muted-foreground">ประเภท:</span>
+              <div className="font-semibold">{tire.lastMaintenanceType || 'ยังไม่มีข้อมูล'}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">วันที่:</span>
+              <div className="font-semibold">
+                {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}
+              </div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">ผู้ปฏิบัติงาน:</span>
+              <div className="font-semibold">{tire.lastMaintenanceBy || 'N/A'}</div>
+            </div>
+            <div>
+              <span className="text-muted-foreground">ค่าใช้จ่าย:</span>
+              <div className="font-semibold">
+                ฿{tire.lastMaintenanceCost?.toLocaleString() || '0'}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <Separator />
+        
+        {/* Action Buttons */}
+        <div className="flex gap-3 flex-wrap">
+          <Button 
+            size="sm" 
+            onClick={onMaintenance} 
+            className="bg-primary hover:bg-primary/90"
+          >
+            <Wrench className="w-4 h-4 mr-2" />
+            บันทึกการบำรุงรักษา
+          </Button>
+
+          <Button 
+            size="sm" 
+            variant="outline" 
+            onClick={onReplace} 
+            className="text-success border-success/30 hover:bg-success/10"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            เปลี่ยนยาง
+          </Button>
+
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="text-info border-info/30 hover:bg-info/10"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            สลับยาง
+          </Button>
+
+          <Button 
+            size="sm" 
+            variant="outline" 
+            className="text-muted-foreground border-muted-foreground/30 hover:bg-muted/10"
+          >
+            <Clock className="w-4 h-4 mr-2" />
+            ประวัติยาง
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// Enhanced Mobile Tire Details Component
+function MobileTireDetails({ 
+  tire, 
+  vehicle,
+  onReplace, 
+  onMaintenance 
+}: { 
+  tire: TirePosition; 
+  vehicle: Vehicle;
+  onReplace: () => void; 
+  onMaintenance: () => void; 
+}) {
+  return (
+    <div className="space-y-4">
+      {/* Status Badge */}
+      <div className="flex items-center justify-center">
+        <Badge className={cn("text-sm px-4 py-2", getStatusClasses(tire.status))}>
+          {getStatusText(tire.status)}
+        </Badge>
+      </div>
+
+      {/* Basic Information */}
+      <div className="grid grid-cols-2 gap-4 text-sm">
+        <div className="space-y-3">
+          <div>
+            <span className="text-muted-foreground text-xs">Serial Number</span>
+            <div className="font-medium">{tire.serial}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ยี่ห้อ/ขนาด</span>
+            <div className="font-medium">{tire.brand} {tire.size}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ประเภท</span>
+            <div className="font-medium">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ตำแหน่ง</span>
+            <div className="font-medium">เพลาที่ {tire.axleNumber} {tire.isInnerTire ? '(ใน)' : '(นอก)'}</div>
+          </div>
+        </div>
+        <div className="space-y-3">
+          <div>
+            <span className="text-muted-foreground text-xs">อายุการใช้งาน</span>
+            <div className="font-medium">{tire.age}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ระยะทาง</span>
+            <div className="font-medium">{tire.mileage?.toLocaleString()} km</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">วันที่ติดตั้ง</span>
+            <div className="font-medium">
+              {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}
+            </div>
+          </div>
+          <div>
+            <span className="text-muted-foreground text-xs">ตรวจล่าสุด</span>
+            <div className="font-medium">
+              {tire.lastCheck ? new Date(tire.lastCheck).toLocaleDateString('th-TH') : 'N/A'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Financial Info */}
+      <div className="p-3 bg-muted/30 rounded-lg">
+        <h4 className="font-semibold text-sm mb-2 flex items-center gap-1">
+          <DollarSign className="w-4 h-4" />
+          ข้อมูลการเงิน
+        </h4>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div>
+            <span className="text-muted-foreground">ราคาซื้อ:</span>
+            <div className="font-semibold text-primary">฿{tire.purchasePrice?.toLocaleString() || 'N/A'}</div>
+          </div>
+          <div>
+            <span className="text-muted-foreground">ค่าบำรุงรักษา:</span>
+            <div className="font-semibold text-warning">฿{tire.totalMaintenanceCost?.toLocaleString() || '0'}</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Last Maintenance */}
+      <div className="p-3 bg-info/5 rounded-lg border border-info/20">
+        <h4 className="font-semibold text-sm mb-2 flex items-center gap-1">
+          <Wrench className="w-4 h-4" />
+          การบำรุงรักษาล่าสุด
+        </h4>
+        <div className="space-y-1 text-xs">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">ประเภท:</span>
+            <span className="font-medium">{tire.lastMaintenanceType || 'ยังไม่มีข้อมูล'}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">วันที่:</span>
+            <span className="font-medium">
+              {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">ผู้ปฏิบัติงาน:</span>
+            <span className="font-medium">{tire.lastMaintenanceBy || 'N/A'}</span>
+          </div>
+        </div>
+      </div>
+      
+      {/* Action Buttons */}
+      <div className="grid grid-cols-2 gap-3 pt-2">
+        <Button 
+          onClick={onMaintenance}
+          className="flex flex-col gap-1 h-auto py-3 bg-primary hover:bg-primary/90"
+        >
+          <Wrench className="w-5 h-5" />
+          <span className="text-xs">บันทึกการดูแล</span>
+        </Button>
+        <Button 
+          variant="outline" 
+          onClick={onReplace}
+          className="flex flex-col gap-1 h-auto py-3 text-success border-success/30 hover:bg-success/10"
+        >
+          <RotateCcw className="w-5 h-5" />
+          <span className="text-xs">เปลี่ยนยาง</span>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// Enhanced Maintenance Dialog
+function EnhancedMaintenanceDialog({ 
+  open, 
+  onOpenChange, 
+  vehicle, 
+  tire
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vehicle: Vehicle;
+  tire: TirePosition | null;
+}) {
+  const [maintenanceType, setMaintenanceType] = useState<string>("");
+  const [cost, setCost] = useState("");
+  const [notes, setNotes] = useState("");
+  const [performedBy, setPerformedBy] = useState("ช่างสมชาย");
+
+  const maintenanceTypes = [
+    { value: 'PRESSURE_CHECK', label: 'เช็คลมยาง' },
+    { value: 'PATCH', label: 'ปะยาง' },
+    { value: 'FLIP', label: 'กลับหน้ายาง' },
+    { value: 'INSPECTION', label: 'ตรวจสอบทั่วไป' },
+  ];
+
+  const mechanics = [
+    'ช่างสมชาย',
+    'ช่างสมพงษ์',
+    'ช่างมานะ',
+    'ช่างประยุทธ'
+  ];
+
+  const handleSubmit = () => {
+    // Here you would typically save to your backend
+    console.log('Maintenance record:', {
+      vehicleId: vehicle.id,
+      tirePosition: tire?.pos,
+      maintenanceType,
+      cost: parseFloat(cost) || 0,
+      notes,
+      performedBy,
+      date: new Date().toISOString()
+    });
+    
+    // Reset form
+    setMaintenanceType("");
+    setCost("");
+    setNotes("");
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[500px]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Wrench className="w-5 h-5" />
+            บันทึกการบำรุงรักษา
+          </DialogTitle>
+          <DialogDescription>
+            {vehicle.name} {tire ? `- ตำแหน่ง ${tire.pos}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {/* Current Tire Info (if specific tire selected) */}
+          {tire && (
+            <div className="p-3 bg-muted/30 rounded-lg">
+              <h4 className="font-semibold text-sm mb-2">ข้อมูลยางปัจจุบัน</h4>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div>Serial: {tire.serial}</div>
+                <div>ยี่ห้อ: {tire.brand} {tire.size}</div>
+                <div>การดูแลล่าสุด: {tire.lastMaintenanceType || 'ยังไม่มี'}</div>
+                <div>วันที่: {tire.lastMaintenanceDate ? new Date(tire.lastMaintenanceDate).toLocaleDateString('th-TH') : 'N/A'}</div>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="maintenance-type">ประเภทการบำรุงรักษา</Label>
+            <Select value={maintenanceType} onValueChange={setMaintenanceType}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกประเภทการบำรุงรักษา" />
+              </SelectTrigger>
+              <SelectContent>
+                {maintenanceTypes.map((type) => (
+                  <SelectItem key={type.value} value={type.value}>
+                    {type.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="performed-by">ผู้ปฏิบัติงาน</Label>
+            <Select value={performedBy} onValueChange={setPerformedBy}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {mechanics.map((mechanic) => (
+                  <SelectItem key={mechanic} value={mechanic}>
+                    {mechanic}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="cost">ค่าใช้จ่าย (บาท)</Label>
+            <Input
+              id="cost"
+              type="number"
+              placeholder="0"
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              ใส่ 0 หรือเว้นว่างสำหรับงานที่ไม่มีค่าใช้จ่าย (เช่น เช็คลมยาง)
+            </p>
+          </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="notes">หมายเหตุ</Label>
+            <Textarea
+              id="notes"
+              placeholder="รายละเอียดการทำงาน..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            ยกเลิก
+          </Button>
+          <Button 
+            onClick={handleSubmit}
+            disabled={!maintenanceType}
+            className="bg-primary hover:bg-primary/90"
+          >
+            <CheckCircle2 className="w-4 h-4 mr-2" />
+            บันทึกการบำรุงรักษา
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Enhanced Tire Replace Dialog
+function EnhancedTireReplaceDialog({ 
+  open, 
+  onOpenChange, 
+  vehicle, 
+  currentTire,
+  warehouseTires
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vehicle: Vehicle;
+  currentTire: TirePosition | null;
+  warehouseTires: WarehouseTire[];
+}) {
+  const [selectedWarehouseTire, setSelectedWarehouseTire] = useState("");
+  const [reason, setReason] = useState("");
+  const [installationCost, setInstallationCost] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const replacementReasons = [
+    { value: 'worn', label: 'ยางสึกหรอ' },
+    { value: 'damaged', label: 'ยางชำรุด' },
+    { value: 'puncture', label: 'ยางแตก' },
+    { value: 'preventive', label: 'การบำรุงรักษาเชิงป้องกัน' },
+    { value: 'upgrade', label: 'อัพเกรดยาง' }
+  ];
+
+  // Filter warehouse tires by compatible size
+  const compatibleTires = warehouseTires.filter(tire => 
+    !currentTire || tire.size === currentTire.size
+  );
+
+  const selectedTireData = warehouseTires.find(tire => tire.id === selectedWarehouseTire);
+
+  const handleSubmit = () => {
+    if (!selectedWarehouseTire || !reason) return;
+
+    // Here you would typically save to your backend
+    console.log('Tire replacement:', {
+      vehicleId: vehicle.id,
+      currentTire: currentTire,
+      newTireId: selectedWarehouseTire,
+      reason,
+      installationCost: parseFloat(installationCost) || 0,
+      notes,
+      date: new Date().toISOString()
+    });
+    
+    // Reset form
+    setSelectedWarehouseTire("");
+    setReason("");
+    setInstallationCost("");
+    setNotes("");
+    onOpenChange(false);
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <RotateCcw className="w-5 h-5" />
+            เปลี่ยนยาง
+          </DialogTitle>
+          <DialogDescription>
+            {vehicle.name} - ตำแหน่ง {currentTire?.pos}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4 py-4">
+          {/* Current Tire Info */}
+          {currentTire && (
+            <div className="p-4 bg-muted/30 rounded-lg">
+              <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                <Package className="w-4 h-4" />
+                ยางเดิม
+              </h4>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Serial Number:</span>
+                  <div className="font-medium">{currentTire.serial}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">ยี่ห้อ/ขนาด:</span>
+                  <div className="font-medium">{currentTire.brand} {currentTire.size}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">สภาพปัจจุบัน:</span>
+                  <div>
+                    <Badge className={getStatusClasses(currentTire.status)}>
+                      {getStatusText(currentTire.status)}
+                    </Badge>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">ระยะทาง:</span>
+                  <div className="font-medium">{currentTire.mileage?.toLocaleString()} km</div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <Separator />
+
+          {/* New Tire Selection */}
+          <div className="space-y-3">
+            <Label htmlFor="warehouse-tire">เลือกยางจากคลัง</Label>
+            <Select value={selectedWarehouseTire} onValueChange={setSelectedWarehouseTire}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกยางใหม่จากคลัง" />
+              </SelectTrigger>
+              <SelectContent>
+                {compatibleTires.length > 0 ? (
+                  compatibleTires.map((tire) => (
+                    <SelectItem key={tire.id} value={tire.id}>
+                      <div className="flex items-center justify-between w-full">
+                        <span className="font-medium">{tire.serialNumber}</span>
+                        <span className="text-muted-foreground ml-2">
+                          {tire.brand} {tire.size} - {getConditionLabel(tire.condition)}
+                        </span>
+                      </div>
+                    </SelectItem>
+                  ))
+                ) : (
+                  <SelectItem value="no-tires" disabled>
+                    ไม่มียางที่เข้ากันในคลัง
+                  </SelectItem>
+                )}
+              </SelectContent>
+            </Select>
+            
+            {compatibleTires.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                ไม่มียางขนาด {currentTire?.size} ในคลัง กรุณาเพิ่มยางใหม่หรือเลือกขนาดอื่น
+              </p>
+            )}
+          </div>
+
+          {/* Selected Tire Details */}
+          {selectedTireData && (
+            <div className="p-4 bg-success/5 rounded-lg border border-success/20">
+              <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-success" />
+                ยางใหม่ที่เลือก
+              </h4>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-muted-foreground">Serial Number:</span>
+                  <div className="font-medium">{selectedTireData.serialNumber}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">ยี่ห้อ/ขนาด:</span>
+                  <div className="font-medium">{selectedTireData.brand} {selectedTireData.size}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">สภาพ:</span>
+                  <div>
+                    <Badge className="tire-status-good">
+                      {getConditionLabel(selectedTireData.condition)}
+                    </Badge>
+                  </div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">ราคาซื้อ:</span>
+                  <div className="font-medium">฿{selectedTireData.purchasePrice.toLocaleString()}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">ตำแหน่งในคลัง:</span>
+                  <div className="font-medium">{selectedTireData.location}</div>
+                </div>
+                <div>
+                  <span className="text-muted-foreground">วันที่ซื้อ:</span>
+                  <div className="font-medium">{new Date(selectedTireData.purchaseDate).toLocaleDateString('th-TH')}</div>
+                </div>
+              </div>
+              {selectedTireData.notes && (
+                <div className="mt-3">
+                  <span className="text-muted-foreground text-xs">หมายเหตุ:</span>
+                  <div className="text-sm">{selectedTireData.notes}</div>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="reason">เหตุผลในการเปลี่ยน</Label>
+            <Select value={reason} onValueChange={setReason}>
+              <SelectTrigger>
+                <SelectValue placeholder="เลือกเหตุผลในการเปลี่ยน" />
+              </SelectTrigger>
+              <SelectContent>
+                {replacementReasons.map((reasonOption) => (
+                  <SelectItem key={reasonOption.value} value={reasonOption.value}>
+                    {reasonOption.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="installation-cost">ค่าติดตั้ง (บาท)</Label>
+            <Input
+              id="installation-cost"
+              type="number"
+              placeholder="500"
+              value={installationCost}
+              onChange={(e) => setInstallationCost(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              ค่าแรงในการถอด-ติดตั้งยาง (ปกติประมาณ 500-800 บาท)
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="notes">หมายเหตุ</Label>
+            <Textarea
+              id="notes"
+              placeholder="รายละเอียดเพิ่มเติม..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+            />
+          </div>
+
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            ยกเลิก
+          </Button>
+          <Button 
+            onClick={handleSubmit}
+            disabled={!selectedWarehouseTire || !reason}
+            className="bg-success hover:bg-success/90 text-success-foreground"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            เปลี่ยนยาง
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Vehicle Card Component (unchanged)
 function VehicleCard({ 
   vehicle, 
   isSelected, 
@@ -839,328 +1828,7 @@ function VehicleCard({
   );
 }
 
-// Mobile Tire Details Component
-function MobileTireDetails({ 
-  tire, 
-  onReplace, 
-  onMaintenance 
-}: { 
-  tire: TirePosition; 
-  onReplace: () => void; 
-  onMaintenance: () => void; 
-}) {
-  return (
-    <div className="space-y-4">
-      {/* Status Badge */}
-      <div className="flex items-center justify-center">
-        <Badge className={cn("text-sm px-4 py-2", getStatusClasses(tire.status))}>
-          {getStatusText(tire.status)}
-        </Badge>
-      </div>
-
-      {/* Tire Information Grid */}
-      <div className="grid grid-cols-2 gap-4 text-sm">
-        <div className="space-y-3">
-          <div>
-            <span className="text-muted-foreground text-xs">Serial Number</span>
-            <div className="font-medium">{tire.serial}</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">ยี่ห้อ</span>
-            <div className="font-medium">{tire.brand}</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">ขนาด</span>
-            <div className="font-medium">{tire.size}</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">ประเภท</span>
-            <div className="font-medium">{tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
-          </div>
-        </div>
-        <div className="space-y-3">
-          <div>
-            <span className="text-muted-foreground text-xs">อายุการใช้งาน</span>
-            <div className="font-medium">{tire.age}</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">ระยะทาง</span>
-            <div className="font-medium">{tire.mileage?.toLocaleString()} km</div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">วันที่ติดตั้ง</span>
-            <div className="font-medium">
-              {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}
-            </div>
-          </div>
-          <div>
-            <span className="text-muted-foreground text-xs">ตรวจล่าสุด</span>
-            <div className="font-medium">
-              {tire.lastCheck ? new Date(tire.lastCheck).toLocaleDateString('th-TH') : 'N/A'}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Additional Info */}
-      <div className="p-3 bg-muted/30 rounded-lg text-sm">
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">เพลาที่:</span>
-          <span className="font-medium">{tire.axleNumber} {tire.isInnerTire ? '(ใน)' : '(นอก)'}</span>
-        </div>
-        <div className="flex justify-between mt-1">
-          <span className="text-muted-foreground">สภาพ:</span>
-          <span className="font-medium">{tire.condition}</span>
-        </div>
-      </div>
-      
-      {/* Action Buttons */}
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <Button 
-          variant="outline" 
-          onClick={onMaintenance}
-          className="flex flex-col gap-1 h-auto py-3"
-        >
-          <Wrench className="w-5 h-5" />
-          <span className="text-xs">บันทึกการดูแล</span>
-        </Button>
-        <Button 
-          variant="outline" 
-          onClick={onReplace}
-          className="flex flex-col gap-1 h-auto py-3"
-        >
-          <RotateCcw className="w-5 h-5" />
-          <span className="text-xs">เปลี่ยนยาง</span>
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-// Tire Details Panel (Desktop)
-function TireDetailsPanel({ 
-  tire, 
-  onReplace, 
-  onMaintenance 
-}: { 
-  tire: TirePosition; 
-  onReplace: () => void; 
-  onMaintenance: () => void; 
-}) {
-  return (
-    <Card className="mt-6 border-primary/30 bg-primary/5 shadow-soft">
-      <CardHeader>
-        <CardTitle className="text-lg flex items-center gap-2">
-          <Eye className="w-5 h-5 text-primary" />
-          รายละเอียดยาง - ตำแหน่ง {tire.pos}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-          <div className="space-y-2">
-            <div><strong>Serial Number:</strong> {tire.serial}</div>
-            <div><strong>ยี่ห้อ:</strong> {tire.brand}</div>
-            <div><strong>ขนาด:</strong> {tire.size}</div>
-            <div><strong>ประเภท:</strong> {tire.type === 'FRONT' ? 'ยางหน้า' : 'ยางหลัง'}</div>
-            <div><strong>อายุการใช้งาน:</strong> {tire.age}</div>
-            <div><strong>เพลาที่:</strong> {tire.axleNumber} {tire.isInnerTire ? '(ใน)' : '(นอก)'}</div>
-          </div>
-          <div className="space-y-2">
-            <div><strong>สภาพ:</strong> 
-              <Badge className={cn("ml-2", getStatusClasses(tire.status))}>
-                {getStatusText(tire.status)}
-              </Badge>
-            </div>
-            <div><strong>ระยะทาง:</strong> {tire.mileage?.toLocaleString()} km</div>
-            <div><strong>วันที่ติดตั้ง:</strong> {tire.installDate ? new Date(tire.installDate).toLocaleDateString('th-TH') : 'N/A'}</div>
-            <div><strong>ตรวจล่าสุด:</strong> {tire.lastCheck ? new Date(tire.lastCheck).toLocaleDateString('th-TH') : 'N/A'}</div>
-            <div><strong>สภาพ:</strong> {tire.condition}</div>
-          </div>
-        </div>
-        
-        <div className="flex gap-2 flex-wrap">
-
-          {/* Basic maintenance*/}
-          <Button size="sm" variant="outline" onClick={onMaintenance} className="text-primary border-primary/30 hover:bg-primary/10">
-            <Wrench className="w-4 h-4 mr-1" />
-            บันทึกการดูแล
-          </Button>
-
-          {/* swap vehicle tire with warehouse tire */}
-          <Button size="sm" variant="outline" onClick={onReplace} className="text-success border-success/30 hover:bg-success/10">
-            <RotateCcw className="w-4 h-4 mr-1" />
-            เปลี่ยนยาง
-          </Button>
-
-          {/* toggle edit mode for swapping tire within vehicle
-            can swap multiple tires before saving
-            */}
-          <Button size="sm" variant="outline" className="text-success border-success/30 hover:bg-success/10">
-            <RotateCcw className="w-4 h-4 mr-1" />
-            สลับยาง
-          </Button>
-
-          {/* redirect to /dashboard/inventory/[tireId] to view tire details */}
-          <Button size="sm" variant="outline" className="text-info border-info/30 hover:bg-info/10">
-            <Clock className="w-4 h-4 mr-1" />
-            ประวัติ
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-// Maintenance Dialog
-function MaintenanceDialog({ 
-  open, 
-  onOpenChange, 
-  vehicle, 
-  tirePosition 
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  vehicle: Vehicle;
-  tirePosition: string | null;
-}) {
-  const [maintenanceType, setMaintenanceType] = useState<string>("");
-  const [notes, setNotes] = useState("");
-  const [cost, setCost] = useState("");
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>บันทึกการบำรุงรักษา</DialogTitle>
-          <DialogDescription>
-            {vehicle.name} {tirePosition ? `- ตำแหน่ง ${tirePosition}` : ''}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="space-y-2">
-            <Label htmlFor="maintenance-type">ประเภทการบำรุงรักษา</Label>
-            <Select value={maintenanceType} onValueChange={setMaintenanceType}>
-              <SelectTrigger>
-                <SelectValue placeholder="เลือกประเภท" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="PRESSURE_CHECK">เช็คลมยาง</SelectItem>
-                <SelectItem value="PATCH">ปะยาง</SelectItem>
-                <SelectItem value="INSPECTION">ตรวจสอบทั่วไป</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="cost">ค่าใช้จ่าย (บาท)</Label>
-            <Input
-              id="cost"
-              type="number"
-              placeholder="0"
-              value={cost}
-              onChange={(e) => setCost(e.target.value)}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="notes">หมายเหตุ</Label>
-            <Textarea
-              id="notes"
-              placeholder="รายละเอียดการทำงาน..."
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </div>
-        </div>
-        <DialogFooter>
-          <Button type="submit" onClick={() => onOpenChange(false)}>
-            บันทึก
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// Tire Replace Dialog
-function TireReplaceDialog({ 
-  open, 
-  onOpenChange, 
-  vehicle, 
-  tirePosition,
-  currentTire 
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  vehicle: Vehicle;
-  tirePosition: string | null;
-  currentTire: TirePosition | null;
-}) {
-  const [newTireSerial, setNewTireSerial] = useState("");
-  const [reason, setReason] = useState("");
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>เปลี่ยนยาง</DialogTitle>
-          <DialogDescription>
-            {vehicle.name} - ตำแหน่ง {tirePosition}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          {currentTire && (
-            <div className="p-3 bg-muted rounded-lg">
-              <p className="text-sm font-medium">ยางเดิม</p>
-              <p className="text-xs text-muted-foreground">
-                {currentTire.serial} - {currentTire.brand} {currentTire.size}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                เพลาที่ {currentTire.axleNumber} {currentTire.isInnerTire ? '(ใน)' : '(นอก)'}
-              </p>
-            </div>
-          )}
-          
-          <div className="space-y-2">
-            <Label htmlFor="new-tire">Serial Number ยางใหม่</Label>
-            <Input
-              id="new-tire"
-              placeholder="เช่น BR011"
-              value={newTireSerial}
-              onChange={(e) => setNewTireSerial(e.target.value)}
-            />
-          </div>
-          
-          <div className="space-y-2">
-            <Label htmlFor="reason">เหตุผลในการเปลี่ยน</Label>
-            <Select value={reason} onValueChange={setReason}>
-              <SelectTrigger>
-                <SelectValue placeholder="เลือกเหตุผล" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="worn">ยางสึกหรอ</SelectItem>
-                <SelectItem value="damaged">ยางชำรุด</SelectItem>
-                <SelectItem value="puncture">ยางแตก</SelectItem>
-                <SelectItem value="rotation">การสลับยาง</SelectItem>
-                <SelectItem value="preventive">การบำรุงรักษาเชิงป้องกัน</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            ยกเลิก
-          </Button>
-          <Button type="submit" onClick={() => onOpenChange(false)}>
-            เปลี่ยนยาง
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-// History Dialog
+// History Dialog (unchanged but enhanced)
 function HistoryDialog({ 
   open, 
   onOpenChange, 
@@ -1176,7 +1844,10 @@ function HistoryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[600px]">
         <DialogHeader>
-          <DialogTitle>ประวัติการบำรุงรักษา</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <History className="w-5 h-5" />
+            ประวัติการบำรุงรักษา
+          </DialogTitle>
           <DialogDescription>
             {vehicle.name} - {vehicle.licensePlate} ({getVehicleTypeLabel(vehicle.type)} {vehicle.wheelCount} ล้อ)
           </DialogDescription>
@@ -1203,7 +1874,7 @@ function HistoryDialog({
                 </p>
                 {record.cost && (
                   <p className="text-sm">
-                    <strong>ค่าใช้จ่าย:</strong> {record.cost.toLocaleString()} บาท
+                    <strong>ค่าใช้จ่าย:</strong> ฿{record.cost.toLocaleString()}
                   </p>
                 )}
                 {record.notes && (
@@ -1251,11 +1922,22 @@ function getStatusClasses(status: string): string {
 function getStatusText(status: string): string {
   const texts = {
     good: 'สภาพดี',
-    warning: 'ควรเปลี่ยน',
+    warning: 'ต้องตรวจสอบ',
     critical: 'เปลี่ยนด่วน',
     empty: 'ว่าง',
   };
   return texts[status as keyof typeof texts] || status;
+}
+
+function getConditionLabel(condition: string): string {
+  const labels = {
+    EXCELLENT: 'ดีเยี่ยม',
+    GOOD: 'ดี',
+    FAIR: 'พอใช้',
+    POOR: 'แย่',
+    DAMAGED: 'เสียหาย'
+  };
+  return labels[condition as keyof typeof labels] || condition;
 }
 
 function getMaintenanceTypeLabel(type: string): string {
@@ -1265,6 +1947,7 @@ function getMaintenanceTypeLabel(type: string): string {
     PATCH: 'ปะยาง',
     REPLACEMENT: 'เปลี่ยนยาง',
     INSPECTION: 'ตรวจสอบ',
+    FLIP: 'กลับหน้ายาง'
   };
   return labels[type as keyof typeof labels] || type;
 }

@@ -665,7 +665,7 @@ export function TireStatusLegend() {
       </div>
       <div className="flex items-center gap-2">
         <div className="w-4 h-4 bg-warning/20 border border-warning rounded-sm"></div>
-        <span className="text-muted-foreground">ควรเปลี่ยน</span>
+        <span className="text-muted-foreground">ต้องการตรวจสอบ</span>
       </div>
       <div className="flex items-center gap-2">
         <div className="w-4 h-4 bg-destructive/20 border border-destructive rounded-sm"></div>
