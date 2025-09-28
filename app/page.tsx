@@ -64,7 +64,7 @@ export default function LandingPage() {
       
       window.location.href = "/dashboard";
     } catch (err: any) {
-      setError(err.message || "Authentication failed. Please try again.");
+      setError(err.message || "การตรวจสอบสิทธิ์ล้มเหลว กรุณาลองอีกครั้ง");
     } finally {
       setIsLoading(false);
     }
@@ -73,23 +73,23 @@ export default function LandingPage() {
   const features = [
     {
       icon: <Truck className="w-5 h-5" />,
-      title: "Vehicle Management",
-      description: "Track 40+ trucks with visual tire positions"
+      title: "จัดการรถ",
+      description: "ติดตามรถบรรทุก 40+ คัน พร้อมตำแหน่งยางแบบเห็นภาพ"
     },
     {
       icon: <Wrench className="w-5 h-5" />,
-      title: "Maintenance",
-      description: "Automated reminders, repairs, rotations"
+      title: "การบำรุงรักษา",
+      description: "การแจ้งเตือนอัตโนมัติ การซ่อมแซม การสลับยาง"
     },
     {
       icon: <Archive className="w-5 h-5" />,
-      title: "Inventory",
-      description: "Warehouse tracking and tire lifecycle"
+      title: "คลังสินค้า",
+      description: "ติดตามคลังและวงจรชีวิตของยาง"
     },
     {
       icon: <BarChart3 className="w-5 h-5" />,
-      title: "Analytics",
-      description: "ROI tracking and cost analysis"
+      title: "วิเคราะห์ข้อมูล",
+      description: "ติดตาม ROI และการวิเคราะห์ต้นทุน"
     }
   ];
 
@@ -104,7 +104,7 @@ export default function LandingPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900">TireManager Pro</h1>
-              <p className="text-xs text-gray-600">Fleet Tire Management</p>
+              <p className="text-xs text-gray-600">ระบบจัดการยางรถบรรทุก</p>
             </div>
           </div>
         </div>
@@ -116,20 +116,21 @@ export default function LandingPage() {
           <div className="space-y-6">
             <div className="space-y-4">
               <h2 className="text-4xl font-bold text-gray-900">
-                Professional Fleet <span className="text-primary">Tire Management</span>
+                ระบบจัดการยาง <span className="text-primary">มืออาชีพ</span>
               </h2>
               <p className="text-lg text-gray-600">
-                Track maintenance, optimize costs, and extend tire life with automated scheduling and detailed analytics.
+                ติดตามการบำรุงรักษา เพิ่มประสิทธิภาพต้นทุน และยืดอายุการใช้งานยาง 
+                ด้วยระบบจัดตารางอัตโนมัติและการวิเคราะห์ข้อมูลเชิงลึก
               </p>
             </div>
 
             {/* Benefits */}
             <div className="space-y-2">
               {[
-                "Visual tire position tracking",
-                "Automated maintenance reminders", 
-                "Complete cost tracking",
-                "Mobile-friendly interface"
+                "ติดตามตำแหน่งยางแบบเห็นภาพ",
+                "การแจ้งเตือนการบำรุงรักษาอัตโนมัติ", 
+                "ติดตามต้นทุนครบครัน",
+                "อินเทอร์เฟซที่ใช้งานง่ายบนมือถือ"
               ].map((benefit, index) => (
                 <div key={index} className="flex items-center gap-3">
                   <CheckCircle className="w-4 h-4 text-green-600" />
@@ -144,12 +145,12 @@ export default function LandingPage() {
             <Card className="shadow-lg">
               <CardHeader className="text-center">
                 <CardTitle className="text-2xl">
-                  {isLoginMode ? "Sign In" : "Create Account"}
+                  {isLoginMode ? "เข้าสู่ระบบ" : "สร้างบัญชี"}
                 </CardTitle>
                 <CardDescription>
                   {isLoginMode 
-                    ? "Access your dashboard" 
-                    : "Start managing your fleet"
+                    ? "เข้าสู่แดชบอร์ดของคุณ" 
+                    : "เริ่มต้นจัดการรถบรรทุกของคุณ"
                   }
                 </CardDescription>
               </CardHeader>
@@ -160,7 +161,7 @@ export default function LandingPage() {
                     <div>
                       <Input
                         name="name"
-                        placeholder="Full name"
+                        placeholder="ชื่อ-นามสกุล"
                         value={formData.name}
                         onChange={handleInputChange}
                         required={!isLoginMode}
@@ -173,7 +174,7 @@ export default function LandingPage() {
                     <Input
                       name="email"
                       type="email"
-                      placeholder="your@email.com"
+                      placeholder="อีเมลของคุณ"
                       className="pl-10"
                       value={formData.email}
                       onChange={handleInputChange}
@@ -186,7 +187,7 @@ export default function LandingPage() {
                     <Input
                       name="password"
                       type={showPassword ? "text" : "password"}
-                      placeholder="Password"
+                      placeholder="รหัสผ่าน"
                       className="pl-10 pr-10"
                       value={formData.password}
                       onChange={handleInputChange}
@@ -212,7 +213,7 @@ export default function LandingPage() {
                     className="w-full" 
                     disabled={isLoading}
                   >
-                    {isLoading ? "Processing..." : (isLoginMode ? "Sign In" : "Create Account")}
+                    {isLoading ? "กำลังดำเนินการ..." : (isLoginMode ? "เข้าสู่ระบบ" : "สร้างบัญชี")}
                   </Button>
 
                   <div className="text-center">
@@ -226,8 +227,8 @@ export default function LandingPage() {
                       className="text-sm text-primary hover:underline"
                     >
                       {isLoginMode 
-                        ? "Need an account? Sign up" 
-                        : "Already have an account? Sign in"
+                        ? "ยังไม่มีบัญชี? สมัครสมาชิก" 
+                        : "มีบัญชีแล้ว? เข้าสู่ระบบ"
                       }
                     </button>
                   </div>
@@ -239,7 +240,7 @@ export default function LandingPage() {
 
         {/* Features */}
         <div className="mt-16 text-center space-y-8">
-          <h3 className="text-2xl font-bold text-gray-900">Key Features</h3>
+          <h3 className="text-2xl font-bold text-gray-900">ฟีเจอร์หลัก</h3>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {features.map((feature, index) => (
               <Card key={index} className="text-center">
