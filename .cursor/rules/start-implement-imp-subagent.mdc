@@ -1,0 +1,12 @@
+---
+description: When starting to implement a plan, follow /imp-subagent — scan related files with an explore sub-agent before editing.
+alwaysApply: true
+---
+
+# Before implementing a plan
+
+When starting to implement any plan, feature, or fix, follow `.cursor/commands/imp-subagent.md` first:
+
+- Use an **explore** sub-agent to scan and load related files until you fully understand the code that the plan depends on.
+- Do not start editing until that scan is done.
+- Ask if anything is unclear.

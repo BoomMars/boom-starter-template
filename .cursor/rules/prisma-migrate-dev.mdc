@@ -1,0 +1,16 @@
+---
+description: Use pnpm prisma migrate dev after Prisma schema changes
+alwaysApply: true
+---
+
+# Prisma schema migrations
+
+After changing any `.prisma` file, create and apply the migration with:
+
+```bash
+pnpm prisma migrate dev
+```
+
+Do not hand-write `migration.sql`, run `prisma db push` against the primary database, or invent a timestamped migration folder. Prisma must generate the migration from the schema change.
+
+For the **test** database after a production migration, use `pnpm db:push:test` (see test-db-schema-sync).

@@ -1,0 +1,11 @@
+---
+description: Do not run the full integration test suite
+alwaysApply: true
+---
+
+# Integration tests
+
+Do **not** run `pnpm run test:integration` or `pnpm run deploy:check:full` — the full suite takes too long. This applies even after schema changes.
+
+- Unit tests (`pnpm run test`) are fine.
+- When needed, run only the integration files that touch the change, e.g. `pnpm exec vitest run __tests__/integration/marketing`.

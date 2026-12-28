@@ -1,5 +1,3 @@
-/* app\globals.css */
-
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -40,15 +38,12 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  
-  /* Semantic colors for tire management */
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
-  
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -57,276 +52,93 @@
 
 :root {
   --radius: 0.5rem;
-  
-  /* Light theme - Softer, warmer colors */
-  --background: oklch(98.5% 0.002 247);
-  --foreground: oklch(20% 0.005 247);
-  --card: oklch(100% 0 0);
-  --card-foreground: oklch(20% 0.005 247);
-  --popover: oklch(100% 0 0);
-  --popover-foreground: oklch(20% 0.005 247);
-  
-  /* Primary - Professional blue with warmth */
-  --primary: oklch(42% 0.08 247);
-  --primary-foreground: oklch(98% 0.002 247);
-  
-  /* Secondary - Soft neutral */
-  --secondary: oklch(96% 0.004 247);
-  --secondary-foreground: oklch(25% 0.006 247);
-  
-  /* Muted - Gentle grays */
-  --muted: oklch(95% 0.006 247);
-  --muted-foreground: oklch(55% 0.008 247);
-  
-  /* Accent - Complementary to primary */
-  --accent: oklch(94% 0.008 247);
-  --accent-foreground: oklch(25% 0.006 247);
-  
-  /* Semantic colors for tire management */
-  --success: oklch(65% 0.12 142);
-  --success-foreground: oklch(98% 0.002 142);
-  --warning: oklch(75% 0.15 85);
-  --warning-foreground: oklch(15% 0.02 85);
-  --info: oklch(68% 0.14 220);
-  --info-foreground: oklch(98% 0.002 220);
-  --destructive: oklch(62% 0.18 25);
-  --destructive-foreground: oklch(98% 0.002 25);
-  
-  /* Borders and inputs */
-  --border: oklch(90% 0.008 247);
-  --input: oklch(92% 0.006 247);
-  --ring: oklch(65% 0.08 247);
-  
-  /* Chart colors - Professional palette */
-  --chart-1: oklch(55% 0.12 25);    /* Warm red */
-  --chart-2: oklch(65% 0.12 142);   /* Success green */
-  --chart-3: oklch(68% 0.14 220);   /* Info blue */
-  --chart-4: oklch(75% 0.15 85);    /* Warning orange */
-  --chart-5: oklch(58% 0.14 285);   /* Purple */
-  
-  /* Sidebar - Clean and professional */
-  --sidebar: oklch(99% 0.002 247);
-  --sidebar-foreground: oklch(20% 0.005 247);
-  --sidebar-primary: oklch(42% 0.08 247);
-  --sidebar-primary-foreground: oklch(98% 0.002 247);
-  --sidebar-accent: oklch(95% 0.006 247);
-  --sidebar-accent-foreground: oklch(25% 0.006 247);
-  --sidebar-border: oklch(88% 0.008 247);
-  --sidebar-ring: oklch(65% 0.08 247);
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.205 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.205 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.205 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --success: oklch(0.65 0.12 142);
+  --success-foreground: oklch(0.98 0.002 142);
+  --warning: oklch(0.75 0.15 85);
+  --warning-foreground: oklch(0.2 0.02 85);
+  --info: oklch(0.65 0.12 230);
+  --info-foreground: oklch(0.98 0.002 230);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.205 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  /* Dark theme - Warmer, less harsh */
-  --background: oklch(12% 0.008 247);
-  --foreground: oklch(95% 0.004 247);
-  --card: oklch(15% 0.01 247);
-  --card-foreground: oklch(95% 0.004 247);
-  --popover: oklch(15% 0.01 247);
-  --popover-foreground: oklch(95% 0.004 247);
-  
-  /* Primary - Brighter but not harsh */
-  --primary: oklch(75% 0.12 247);
-  --primary-foreground: oklch(15% 0.01 247);
-  
-  /* Secondary - Warmer grays */
-  --secondary: oklch(18% 0.012 247);
-  --secondary-foreground: oklch(90% 0.006 247);
-  
-  /* Muted - Balanced contrast */
-  --muted: oklch(20% 0.014 247);
-  --muted-foreground: oklch(70% 0.008 247);
-  
-  /* Accent */
-  --accent: oklch(22% 0.016 247);
-  --accent-foreground: oklch(90% 0.006 247);
-  
-  /* Semantic colors - Dark theme variants */
-  --success: oklch(75% 0.14 142);
-  --success-foreground: oklch(15% 0.02 142);
-  --warning: oklch(85% 0.16 85);
-  --warning-foreground: oklch(15% 0.02 85);
-  --info: oklch(78% 0.15 220);
-  --info-foreground: oklch(15% 0.02 220);
-  --destructive: oklch(72% 0.2 25);
-  --destructive-foreground: oklch(15% 0.02 25);
-  
-  /* Borders and inputs */
-  --border: oklch(25% 0.016 247);
-  --input: oklch(28% 0.018 247);
-  --ring: oklch(75% 0.12 247);
-  
-  /* Chart colors - Dark theme */
-  --chart-1: oklch(65% 0.15 25);
-  --chart-2: oklch(75% 0.14 142);
-  --chart-3: oklch(78% 0.15 220);
-  --chart-4: oklch(85% 0.16 85);
-  --chart-5: oklch(68% 0.16 285);
-  
-  /* Sidebar - Dark theme */
-  --sidebar: oklch(15% 0.01 247);
-  --sidebar-foreground: oklch(95% 0.004 247);
-  --sidebar-primary: oklch(75% 0.12 247);
-  --sidebar-primary-foreground: oklch(15% 0.01 247);
-  --sidebar-accent: oklch(22% 0.016 247);
-  --sidebar-accent-foreground: oklch(90% 0.006 247);
-  --sidebar-border: oklch(25% 0.016 247);
-  --sidebar-ring: oklch(75% 0.12 247);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --success: oklch(0.72 0.14 142);
+  --success-foreground: oklch(0.2 0.02 142);
+  --warning: oklch(0.8 0.14 85);
+  --warning-foreground: oklch(0.2 0.02 85);
+  --info: oklch(0.72 0.12 230);
+  --info-foreground: oklch(0.2 0.02 230);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.922 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  
+
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
-  
-  /* Improved readability for Thai text */
-  h1, h2, h3, h4, h5, h6 {
-    line-height: 1.3;
-    letter-spacing: -0.025em;
-  }
-  
-  p, span, div {
-    line-height: 1.6;
-  }
-}
-
-@layer utilities {
-  /* Semantic utility classes for tire management */
-  .text-success {
-    color: oklch(var(--success));
-  }
-  
-  .text-success-foreground {
-    color: oklch(var(--success-foreground));
-  }
-  
-  .bg-success {
-    background-color: oklch(var(--success));
-  }
-  
-  .bg-success-foreground {
-    background-color: oklch(var(--success-foreground));
-  }
-  
-  .border-success {
-    border-color: oklch(var(--success));
-  }
-  
-  .text-warning {
-    color: oklch(var(--warning));
-  }
-  
-  .text-warning-foreground {
-    color: oklch(var(--warning-foreground));
-  }
-  
-  .bg-warning {
-    background-color: oklch(var(--warning));
-  }
-  
-  .bg-warning-foreground {
-    background-color: oklch(var(--warning-foreground));
-  }
-  
-  .border-warning {
-    border-color: oklch(var(--warning));
-  }
-  
-  .text-info {
-    color: oklch(var(--info));
-  }
-  
-  .text-info-foreground {
-    color: oklch(var(--info-foreground));
-  }
-  
-  .bg-info {
-    background-color: oklch(var(--info));
-  }
-  
-  .bg-info-foreground {
-    background-color: oklch(var(--info-foreground));
-  }
-  
-  .border-info {
-    border-color: oklch(var(--info));
-  }
-  
-  /* Tire status specific colors */
-  .tire-status-good {
-    @apply bg-success/10 text-success border-success/30;
-  }
-  
-  .tire-status-warning {
-    @apply bg-warning/10 text-warning border-warning/30;
-  }
-  
-  .tire-status-critical {
-    @apply bg-destructive/10 text-destructive border-destructive/30;
-  }
-  
-  .tire-status-new {
-    @apply bg-info/10 text-info border-info/30;
-  }
-  
-  .tire-status-in-use {
-    @apply bg-success/10 text-success border-success/30;
-  }
-  
-  .tire-status-warehouse {
-    @apply bg-primary/10 text-primary border-primary/30;
-  }
-  
-  .tire-status-disposed {
-    @apply bg-muted text-muted-foreground border-muted-foreground/30;
-  }
-  
-  /* Priority colors for maintenance */
-  .priority-high {
-    @apply bg-destructive/10 text-destructive border-destructive/30;
-  }
-  
-  .priority-medium {
-    @apply bg-warning/10 text-warning border-warning/30;
-  }
-  
-  .priority-low {
-    @apply bg-info/10 text-info border-info/30;
-  }
-  
-  /* Financial indicators */
-  .financial-positive {
-    @apply text-success;
-  }
-  
-  .financial-negative {
-    @apply text-destructive;
-  }
-  
-  .financial-neutral {
-    @apply text-muted-foreground;
-  }
-  
-  /* Smooth focus styles */
-  .focus-ring {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
-  }
-  
-  /* Glass effect for modern look */
-  .glass {
-    @apply bg-background/80 backdrop-blur-sm border border-border/50;
-  }
-  
-  /* Subtle shadows */
-  .shadow-soft {
-    box-shadow: 0 2px 8px -2px oklch(var(--foreground) / 0.06);
-  }
-  
-  .shadow-soft-lg {
-    box-shadow: 0 8px 32px -8px oklch(var(--foreground) / 0.12);
   }
 }

@@ -1,0 +1,13 @@
+---
+description: Do not take control of the browser or desktop UI unless the user explicitly asks
+alwaysApply: true
+---
+
+# No UI control without command
+
+Do **not** take control of the browser, desktop, or any UI to click, type, navigate, lock, or otherwise test — unless the user explicitly asks in that turn.
+
+- Do not use browser tools (`browser_lock`, `browser_navigate`, `browser_click`, etc.) or computer-use tools for verification.
+- Do not lock the Cursor browser tab.
+- `pnpm run lint`, unit tests, and other non-UI checks are fine. After a plan, run lint only — not `pnpm check`.
+- If a plan or user rule says to verify in the browser, skip that step until the user commands it.

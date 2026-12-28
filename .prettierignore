@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build outputs
+.next
+out
+build
+dist
+
+# Generated files
+generated
+*.generated.*
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.local
+
+# Lock files
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# Other
+.DS_Store
+coverage
+playwright-report
+test-results

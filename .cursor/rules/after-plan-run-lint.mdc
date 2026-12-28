@@ -1,0 +1,12 @@
+---
+description: After implementing a plan, run /lint (pnpm run lint) only. Never run /check-dev or pnpm check unless asked.
+alwaysApply: true
+---
+
+# After implementing a plan
+
+After any plan, feature, or fix is implemented, follow `.cursor/commands/lint.md`: run `pnpm run lint` and fix failures from that command.
+
+Do **not** run `/check-dev`, `pnpm check`, `pnpm build`, `pnpm test`, `/test-smoke`, `/test-integration`, `pnpm test:integration:smoke`, or `pnpm test:integration` as a wrap-up step.
+
+Only run those commands when the user explicitly invokes them.

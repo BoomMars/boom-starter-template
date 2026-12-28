@@ -1,0 +1,18 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/next/dist/bin/next", "dev", "--turbopack"],
+      "port": 3000,
+      "autoPort": true
+    },
+    {
+      "name": "db-studio",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["node_modules/.bin/prisma", "studio", "--schema=./prisma/schema"],
+      "port": 5555
+    }
+  ]
+}

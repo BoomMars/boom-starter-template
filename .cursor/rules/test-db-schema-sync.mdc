@@ -1,0 +1,14 @@
+---
+description: Sync test DB schema when production has migrations the test DB lacks
+alwaysApply: true
+---
+
+# Test database schema sync
+
+When a Prisma migration was applied to the **production** database but not to the **test** database (e.g. integration tests fail with missing columns/tables, or schema drift between envs):
+
+```bash
+pnpm db:push:test
+```
+
+This runs `db push` against the test database target (`scripts/deploy/prisma-target.mjs test`). Prefer this over manually editing the test DB or re-running production migrations against test.
