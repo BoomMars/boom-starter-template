@@ -50,3 +50,7 @@ If you cloned an older copy of this template, **rotate** any `DATABASE_URL` or `
 5. Colocated unit test under `app/services/__test__/`
 
 See `CLAUDE.md` for architecture and how to add Company/multi-tenancy later.
+
+## Business flows
+
+E2E-oriented runbooks live in [`docs/business-flow/`](docs/business-flow/README.md): actors, pages, APIs, locators, and edges. Start there before writing Playwright. Add `03-…` files when the product grows ([template](docs/business-flow/99-adding-a-domain.md)).

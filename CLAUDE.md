@@ -115,6 +115,17 @@ This starter is **user-scoped**. When a product needs Company + roles (tiger-man
 
 Do not add Company until the product actually needs it.
 
+## Business flows
+
+Product journeys for agents and Playwright live in `docs/business-flow/`:
+
+- [README.md](docs/business-flow/README.md) — actors, system map, pages, API catalog
+- [00-conventions.md](docs/business-flow/00-conventions.md) — cookies, wrappers, locators
+- [01-auth.md](docs/business-flow/01-auth.md) / [02-dashboard-and-profile.md](docs/business-flow/02-dashboard-and-profile.md) — current starter paths
+- [99-adding-a-domain.md](docs/business-flow/99-adding-a-domain.md) — how to add `03-…` after a fork
+
+Do not invent selectors. Prefer roles, labels, and ids from source. Keep shared facts in `00-conventions.md`.
+
 ## Tests
 
 - Unit tests are colocated: `app/services/__test__/*.test.ts`
